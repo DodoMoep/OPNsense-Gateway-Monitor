@@ -6,6 +6,10 @@ updates:
   - package-ecosystem: npm
     directory: /server
     schedule: { interval: weekly }
+    ignore:
+      # The UI is specified for DataTables 2.
+      - dependency-name: "datatables.net*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: gomod
     directory: /collector
     schedule: { interval: weekly }
