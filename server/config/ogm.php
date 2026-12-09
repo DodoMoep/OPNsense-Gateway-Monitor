@@ -5,6 +5,12 @@
 return [
     'reference_opnsense_version' => '26.7',
 
+    // Only used by "php artisan ogm:install" when no options are given.
+    'admin' => [
+        'email' => env('OGM_ADMIN_EMAIL'),
+        'password' => env('OGM_ADMIN_PASSWORD'),
+    ],
+
     // Versions explicitly verified against fixtures/tests. Others are shown as "untested".
     'tested_opnsense_versions' => ['26.7'],
 

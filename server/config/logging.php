@@ -1,6 +1,7 @@
 <?php
 
 use Monolog\Formatter\JsonFormatter;
+use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
 
@@ -27,7 +28,7 @@ return [
         ],
         'null' => [
             'driver' => 'monolog',
-            'handler' => Monolog\Handler\NullHandler::class,
+            'handler' => NullHandler::class,
         ],
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),

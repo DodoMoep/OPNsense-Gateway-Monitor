@@ -35,7 +35,7 @@ class OfflineScenarioTest extends TestCase
         $this->collector->update(['last_heartbeat_at' => now(), 'connectivity' => 'online']);
     }
 
-    private function status(string $at): array
+    private function statusRecord(string $at): array
     {
         return $this->record($this->fw, 'gateway_status', $this->fixture('real-26.7/logs-and-status/GatewayStatus.json'), $at, ['endpoint' => 'gateway_status']);
     }
@@ -43,7 +43,7 @@ class OfflineScenarioTest extends TestCase
     public function test_collector_offline_and_backlog_sync_restores_history_without_gaps(): void
     {
         $ingestion = app(IngestionService::class);
-        $ingestion->ingest($this->fw, [$this->status('2026-12-09T07:59:30Z'), $this->status('2026-12-09T08:00:00Z')], 'collector');
+        $ingestion->ingest($this->fw, [$this->statusRecord('2026-12-09T07:59:30Z'), $this->statusRecord('2026-12-09T08:00:00Z')], 'collector');
 
         // Central server unreachable for the collector: no heartbeats for 30 minutes.
         $this->travelTo(CarbonImmutable::parse('2026-12-09T08:30:00Z'));
@@ -60,7 +60,7 @@ class OfflineScenarioTest extends TestCase
         // Collector returns and uploads the buffered readings with original timestamps.
         $records = [];
         for ($t = CarbonImmutable::parse('2026-12-09T08:00:30Z'); $t->lessThanOrEqualTo(CarbonImmutable::parse('2026-12-09T08:30:00Z')); $t = $t->addSeconds(30)) {
-            $records[] = $this->status($t->toIso8601ZuluString());
+            $records[] = $this->statusRecord($t->toIso8601ZuluString());
         }
         $result = app(CollectorSync::class)->batch($this->collector, ['batch_id' => (string) Str::uuid(), 'records' => $records]);
         $this->assertSame(count($records), $result['accepted']);
@@ -73,10 +73,10 @@ class OfflineScenarioTest extends TestCase
     public function test_unrecoverable_period_stays_visible_as_gap_scenario_j(): void
     {
         $ingestion = app(IngestionService::class);
-        $ingestion->ingest($this->fw, [$this->status('2026-12-09T08:00:00Z')], 'collector');
+        $ingestion->ingest($this->fw, [$this->statusRecord('2026-12-09T08:00:00Z')], 'collector');
         // Power failure of firewall and collector: next data only 40 minutes later.
         $this->travelTo(CarbonImmutable::parse('2026-12-09T08:41:00Z'));
-        $ingestion->ingest($this->fw, [$this->status('2026-12-09T08:40:00Z')], 'collector');
+        $ingestion->ingest($this->fw, [$this->statusRecord('2026-12-09T08:40:00Z')], 'collector');
 
         $gap = DataGap::query()->sole();
         $this->assertSame('2026-12-09T08:00:00Z', $gap->started_at->toIso8601ZuluString());
@@ -88,7 +88,7 @@ class OfflineScenarioTest extends TestCase
     public function test_firewall_unreachable_is_not_a_gateway_outage_scenario_g(): void
     {
         $ingestion = app(IngestionService::class);
-        $ingestion->ingest($this->fw, [$this->status('2026-12-09T08:00:00Z')], 'collector');
+        $ingestion->ingest($this->fw, [$this->statusRecord('2026-12-09T08:00:00Z')], 'collector');
 
         $errors = [];
         foreach (['08:00:30', '08:01:00', '08:01:30'] as $i => $time) {
@@ -108,7 +108,7 @@ class OfflineScenarioTest extends TestCase
         $this->assertSame(0, Event::query()->where('type', Event::GATEWAY_DOWN)->count());
 
         // Recovery.
-        $ingestion->ingest($this->fw, [$this->status('2026-12-09T08:05:00Z')], 'collector');
+        $ingestion->ingest($this->fw, [$this->statusRecord('2026-12-09T08:05:00Z')], 'collector');
         $this->assertSame('reachable', $this->fw->fresh()->reachability);
         $this->assertSame(1, Event::query()->where('type', Event::FIREWALL_RECOVERED)->count());
     }

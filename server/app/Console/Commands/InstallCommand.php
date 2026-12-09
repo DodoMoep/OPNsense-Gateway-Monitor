@@ -33,13 +33,13 @@ class InstallCommand extends Command
             return self::SUCCESS;
         }
 
-        $email = $this->option('admin-email') ?: env('OGM_ADMIN_EMAIL');
+        $email = $this->option('admin-email') ?: config('ogm.admin.email');
         if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('Provide --admin-email (or OGM_ADMIN_EMAIL) to create the first administrator.');
 
             return self::FAILURE;
         }
-        $password = $this->option('admin-password') ?: env('OGM_ADMIN_PASSWORD');
+        $password = $this->option('admin-password') ?: config('ogm.admin.password');
         $generated = false;
         if (! $password) {
             $password = Str::password(20);

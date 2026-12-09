@@ -57,10 +57,10 @@ jobs:
         if: matrix.db == 'sqlite'
         run: |
           vendor/bin/pint -q || true
-          git diff --exit-code -- . || (git diff -- . | python3 ../scripts/ci/annotate.py diff pint "")
+          git diff --exit-code -- . || (git diff -- . | python3 ../scripts/ci/annotate.py text pint head)
       - name: Static analysis (Larastan)
         if: ${{ !cancelled() && matrix.db == 'sqlite' }}
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=raw > phpstan.txt || (python3 ../scripts/ci/annotate.py text phpstan head < phpstan.txt)
       - name: Tests
         if: ${{ !cancelled() }}
         env:
@@ -111,7 +111,11 @@ jobs:
         with:
           go-version-file: collector/go.mod
           cache-dependency-path: collector/go.sum
-      - run: go mod verify
+      - name: go mod tidy check
+        run: |
+          go mod verify
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum || ( { echo "=== go.mod"; cat go.mod; echo "=== go.sum diff"; git diff -U0 -- go.sum | grep "^[+-][^+-]"; } | python3 ../scripts/ci/annotate.py text go-mod-tidy head )
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -d . | python3 ../scripts/ci/annotate.py diff gofmt collector/)
       - name: go vet

@@ -8,8 +8,12 @@ use App\Models\Collector;
 use App\Models\Customer;
 use App\Models\Event;
 use App\Models\FailoverEpisode;
+use App\Models\FailoverEvent;
 use App\Models\Firewall;
+use App\Models\FirewallCapability;
 use App\Models\Gateway;
+use App\Models\GatewayGroup;
+use App\Models\GatewayGroupMember;
 use App\Models\GatewayMeasurement;
 use App\Models\GatewayOutage;
 use App\Models\Site;
@@ -133,7 +137,7 @@ class MonitoringController extends Controller
             'open_outages' => GatewayOutage::query()->where('firewall_id', $firewall->id)->where('status', 'open')->count(),
             'open_failover_episodes' => FailoverEpisode::query()->where('firewall_id', $firewall->id)->where('status', 'open')->count(),
             'open_warnings' => $firewall->warnings()->whereNull('resolved_at')->count(),
-            'capabilities' => $firewall->capabilities()->get()->mapWithKeys(fn ($c) => [$c->capability => $c->status]),
+            'capabilities' => $firewall->capabilities()->get()->mapWithKeys(fn (FirewallCapability $c) => [$c->capability => $c->status]),
         ]]);
     }
 
@@ -157,14 +161,14 @@ class MonitoringController extends Controller
     {
         $this->visible($request, $firewall);
 
-        return new JsonResponse(['data' => $firewall->gateways()->orderBy('priority')->get()->map(fn ($g) => self::gatewayData($g))]);
+        return new JsonResponse(['data' => $firewall->gateways()->orderBy('priority')->get()->map(fn (Gateway $g) => self::gatewayData($g))]);
     }
 
     public function defaultGateways(Request $request, Firewall $firewall): JsonResponse
     {
         $this->visible($request, $firewall);
 
-        return new JsonResponse(['data' => $firewall->gateways()->where('is_default_route', true)->get()->map(fn ($g) => self::gatewayData($g) + [
+        return new JsonResponse(['data' => $firewall->gateways()->where('is_default_route', true)->get()->map(fn (Gateway $g) => self::gatewayData($g) + [
             'default_route_since' => self::ts($g->default_route_since),
         ]), 'note' => 'A default route does not prove that traffic flows through the gateway.']);
     }
@@ -174,14 +178,14 @@ class MonitoringController extends Controller
         $this->visible($request, $firewall);
         $groups = $firewall->gatewayGroups()->with('members.gateway')->get();
 
-        return new JsonResponse(['data' => $groups->map(function ($group) {
+        return new JsonResponse(['data' => $groups->map(function (GatewayGroup $group) {
             $derived = GroupEvaluator::derive($group);
 
             return [
                 'id' => $group->id, 'uuid' => $group->uuid, 'name' => $group->name, 'description' => $group->description,
                 'trigger' => $group->trigger, 'pool_options' => $group->pool_options, 'present_in_config' => $group->present_in_config,
                 'derived' => ['status' => $derived['status'], 'active_tier' => $derived['tier'], 'confidence' => 'derived'],
-                'members' => $group->members->map(fn ($m) => [
+                'members' => $group->members->map(fn (GatewayGroupMember $m) => [
                     'gateway_name' => $m->gateway_name, 'gateway_id' => $m->gateway_id, 'tier' => $m->tier,
                     'missing' => $m->is_missing, 'state' => $m->gateway?->state, 'reported_status' => $m->reported_status,
                 ]),
@@ -204,7 +208,7 @@ class MonitoringController extends Controller
             ->where('measured_at', '>=', $from ?? now()->subDay())->when($to, fn ($q) => $q->where('measured_at', '<=', $to))
             ->orderBy('measured_at');
 
-        return $this->paginate($request, $query, fn ($m) => [
+        return $this->paginate($request, $query, fn (GatewayMeasurement $m) => [
             'measured_at' => self::ts($m->measured_at), 'rtt_ms' => $m->rtt_ms, 'rttd_ms' => $m->rttd_ms,
             'loss_pct' => $m->loss_pct, 'state' => $m->state, 'raw_status' => $m->raw_status, 'source' => $m->source,
         ]);
@@ -252,7 +256,7 @@ class MonitoringController extends Controller
             'address_family' => $e->address_family, 'origin_gateway' => $e->originGateway?->name, 'origin_ip' => $e->origin_ip,
             'started_at' => self::ts($e->started_at), 'ended_at' => self::ts($e->ended_at), 'duration_seconds' => $e->duration_seconds,
             'status' => $e->status, 'cause' => $e->cause, 'confidence' => $e->confidence, 'path' => $e->path,
-            'steps' => $e->events->sortBy('sequence')->values()->map(fn ($s) => [
+            'steps' => $e->events->sortBy('sequence')->values()->map(fn (FailoverEvent $s) => [
                 'sequence' => $s->sequence, 'type' => $s->type, 'from_ip' => $s->from_ip, 'to_ip' => $s->to_ip,
                 'started_at' => self::ts($s->started_at), 'ended_at' => self::ts($s->ended_at), 'duration_seconds' => $s->duration_seconds,
                 'confidence' => $s->confidence,
