@@ -82,31 +82,37 @@ class Event extends Model
         return ['customer' => 'customer_id', 'site' => 'site_id'];
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);
     }
 
+    /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo
     {
         return $this->belongsTo(Collector::class);
     }
 
+    /** @return BelongsTo<RawLog, $this> */
     public function rawLog(): BelongsTo
     {
         return $this->belongsTo(RawLog::class);

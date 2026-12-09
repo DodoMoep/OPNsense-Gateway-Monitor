@@ -51,16 +51,19 @@ class Customer extends Model
         });
     }
 
+    /** @return HasMany<Site, $this> */
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);
     }
 
+    /** @return HasMany<Firewall, $this> */
     public function firewalls(): HasMany
     {
         return $this->hasMany(Firewall::class);
     }
 
+    /** @return HasMany<Collector, $this> */
     public function collectors(): HasMany
     {
         return $this->hasMany(Collector::class);

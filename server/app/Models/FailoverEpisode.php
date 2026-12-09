@@ -29,21 +29,25 @@ class FailoverEpisode extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function originGateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class, 'origin_gateway_id');
     }
 
+    /** @return HasMany<FailoverEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(FailoverEvent::class);
     }
 
+    /** @return HasMany<RouteChange, $this> */
     public function routeChanges(): HasMany
     {
         return $this->hasMany(RouteChange::class);

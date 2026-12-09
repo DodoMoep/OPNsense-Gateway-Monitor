@@ -92,17 +92,20 @@ See `docs/adr/`. Summary:
   firewall and record the results here.
 - Publish first release tag `v1.0.0` after CI is green.
 
-## Known errors
+## Known errors / CI findings fixed
 
-None recorded yet. CI findings are added here.
+| Finding (CI) | Fix |
+|---|---|
+| `composer.json` had broken JSON escapes (heredoc on Windows) | rewritten |
+| Pint: fully qualified class names, import order | imports added/sorted (also config/, bootstrap/) |
+| PHPUnit helper `status()` clashed with final PHPUnit method | renamed |
+| Maintenance mode bound to Redis store (tests had no Redis) | default cache store |
+| `events` table has no created_at/updated_at | `$timestamps = false` on Event |
+| Statistics double-counted measurements at hour boundaries | half-open intervals |
+| MariaDB: index name > 64 chars | explicit index name |
+| go.mod not tidy; `go vet` lostcancel; gofmt | go.mod/go.sum from CI tidy output, fixes |
+| govulncheck: stdlib vulnerabilities with Go 1.26.0 toolchain | CI uses current Go 1.27 |
 
-## Stand 2026-12-09 (Sitzungsende, Nutzungslimit)
-
-Offen / in Arbeit:
-- CI noch rot: Ergebnisse des letzten Laufs (Pint/Larastan/PHPUnit/go mod tidy) auswerten und beheben.
-  Fehler werden als Annotations ausgegeben (`scripts/ci/annotate.py`).
-- `collector/go.mod` per `go mod tidy` aus CI-Ausgabe korrigieren (Build schlägt sonst fehl).
-- `server/composer.lock` aus CI-Artefakt übernehmen.
-- Release-Workflow (Images) erst nach grüner CI prüfen.
-- Dokumentation fehlt noch: data-model, api, zabbix, notifications, statistics, backup-restore,
-  updates, security, troubleshooting, development, testing, limitations.
+Larastan runs at **level 1**: levels ≥ 2 report ~120 findings caused by cast/relation inference
+(datetime casts declared in `casts()` seen as string, relations without generic return types).
+Open task: add generic `@return BelongsTo<…, $this>` annotations and raise the level.

@@ -28,16 +28,19 @@ class GatewayGroup extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return HasMany<GatewayGroupMember, $this> */
     public function members(): HasMany
     {
         return $this->hasMany(GatewayGroupMember::class)->orderBy('tier')->orderBy('gateway_name');
     }
 
+    /** @return HasMany<GatewayGroupConfigurationSnapshot, $this> */
     public function configurationSnapshots(): HasMany
     {
         return $this->hasMany(GatewayGroupConfigurationSnapshot::class);

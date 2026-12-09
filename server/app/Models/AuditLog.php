@@ -29,6 +29,7 @@ class AuditLog extends Model
         return ['customer' => 'customer_id'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

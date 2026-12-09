@@ -29,6 +29,7 @@ class MonitoringRun extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);

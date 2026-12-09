@@ -19,11 +19,13 @@ class GatewayGroupMember extends Model
         ];
     }
 
+    /** @return BelongsTo<GatewayGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(GatewayGroup::class, 'gateway_group_id');
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);

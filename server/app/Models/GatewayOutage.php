@@ -29,21 +29,25 @@ class GatewayOutage extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<RawLog, $this> */
     public function startLog(): BelongsTo
     {
         return $this->belongsTo(RawLog::class, 'start_raw_log_id');
     }
 
+    /** @return BelongsTo<RawLog, $this> */
     public function endLog(): BelongsTo
     {
         return $this->belongsTo(RawLog::class, 'end_raw_log_id');

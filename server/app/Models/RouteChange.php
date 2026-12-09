@@ -27,26 +27,31 @@ class RouteChange extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function fromGateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class, 'from_gateway_id');
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function toGateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class, 'to_gateway_id');
     }
 
+    /** @return BelongsTo<RawLog, $this> */
     public function rawLog(): BelongsTo
     {
         return $this->belongsTo(RawLog::class);
     }
 
+    /** @return BelongsTo<FailoverEpisode, $this> */
     public function episode(): BelongsTo
     {
         return $this->belongsTo(FailoverEpisode::class, 'failover_episode_id');

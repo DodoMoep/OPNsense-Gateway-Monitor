@@ -31,11 +31,13 @@ class RawLog extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<ImportRun, $this> */
     public function importRun(): BelongsTo
     {
         return $this->belongsTo(ImportRun::class);

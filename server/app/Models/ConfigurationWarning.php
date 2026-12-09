@@ -30,16 +30,19 @@ class ConfigurationWarning extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);
     }
 
+    /** @return BelongsTo<GatewayGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(GatewayGroup::class, 'gateway_group_id');

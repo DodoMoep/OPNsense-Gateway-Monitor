@@ -42,6 +42,7 @@ class GatewayStatistic extends Model
         return $model->newQuery();
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);

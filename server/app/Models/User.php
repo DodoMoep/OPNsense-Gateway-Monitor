@@ -52,6 +52,7 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return HasMany<UserScope, $this> */
     public function scopes(): HasMany
     {
         return $this->hasMany(UserScope::class);

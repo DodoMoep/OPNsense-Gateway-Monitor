@@ -64,36 +64,43 @@ class Gateway extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return HasMany<GatewayAddress, $this> */
     public function addresses(): HasMany
     {
         return $this->hasMany(GatewayAddress::class);
     }
 
+    /** @return HasMany<GatewayMeasurement, $this> */
     public function measurements(): HasMany
     {
         return $this->hasMany(GatewayMeasurement::class);
     }
 
+    /** @return HasMany<GatewayStatusHistory, $this> */
     public function statusHistory(): HasMany
     {
         return $this->hasMany(GatewayStatusHistory::class);
     }
 
+    /** @return HasMany<GatewayOutage, $this> */
     public function outages(): HasMany
     {
         return $this->hasMany(GatewayOutage::class);
     }
 
+    /** @return HasMany<GatewayConfigurationSnapshot, $this> */
     public function configurationSnapshots(): HasMany
     {
         return $this->hasMany(GatewayConfigurationSnapshot::class);
     }
 
+    /** @return HasMany<GatewayGroupMember, $this> */
     public function groupMemberships(): HasMany
     {
         return $this->hasMany(GatewayGroupMember::class);

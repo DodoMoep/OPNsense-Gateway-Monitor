@@ -73,61 +73,73 @@ class Firewall extends Model
         return ['customer' => 'customer_id', 'site' => 'site_id'];
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
     }
 
+    /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo
     {
         return $this->belongsTo(Collector::class);
     }
 
+    /** @return HasMany<Gateway, $this> */
     public function gateways(): HasMany
     {
         return $this->hasMany(Gateway::class);
     }
 
+    /** @return HasMany<GatewayGroup, $this> */
     public function gatewayGroups(): HasMany
     {
         return $this->hasMany(GatewayGroup::class);
     }
 
+    /** @return HasMany<FirewallCapability, $this> */
     public function capabilities(): HasMany
     {
         return $this->hasMany(FirewallCapability::class);
     }
 
+    /** @return HasMany<SyncState, $this> */
     public function syncStates(): HasMany
     {
         return $this->hasMany(SyncState::class);
     }
 
+    /** @return HasMany<ImportRun, $this> */
     public function importRuns(): HasMany
     {
         return $this->hasMany(ImportRun::class);
     }
 
+    /** @return HasMany<ConfigurationWarning, $this> */
     public function warnings(): HasMany
     {
         return $this->hasMany(ConfigurationWarning::class);
     }
 
+    /** @return HasMany<RouteChange, $this> */
     public function routeChanges(): HasMany
     {
         return $this->hasMany(RouteChange::class);
     }
 
+    /** @return HasMany<FailoverEpisode, $this> */
     public function failoverEpisodes(): HasMany
     {
         return $this->hasMany(FailoverEpisode::class);
     }
 
+    /** @return HasMany<FirewallAvailability, $this> */
     public function availability(): HasMany
     {
         return $this->hasMany(FirewallAvailability::class);

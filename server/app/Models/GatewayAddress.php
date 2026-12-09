@@ -21,6 +21,7 @@ class GatewayAddress extends Model
         ];
     }
 
+    /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo
     {
         return $this->belongsTo(Gateway::class);

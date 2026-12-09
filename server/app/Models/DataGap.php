@@ -29,11 +29,13 @@ class DataGap extends Model
         return ['firewall' => 'firewall_id'];
     }
 
+    /** @return BelongsTo<Firewall, $this> */
     public function firewall(): BelongsTo
     {
         return $this->belongsTo(Firewall::class);
     }
 
+    /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo
     {
         return $this->belongsTo(Collector::class);

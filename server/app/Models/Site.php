@@ -23,16 +23,19 @@ class Site extends Model
         return ['customer' => 'customer_id', 'site' => 'id'];
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return HasMany<Firewall, $this> */
     public function firewalls(): HasMany
     {
         return $this->hasMany(Firewall::class);
     }
 
+    /** @return HasMany<Collector, $this> */
     public function collectors(): HasMany
     {
         return $this->hasMany(Collector::class);

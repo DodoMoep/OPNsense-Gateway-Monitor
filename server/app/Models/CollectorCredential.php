@@ -23,6 +23,7 @@ class CollectorCredential extends Model
         ];
     }
 
+    /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo
     {
         return $this->belongsTo(Collector::class);

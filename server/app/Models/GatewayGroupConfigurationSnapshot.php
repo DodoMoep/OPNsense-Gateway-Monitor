@@ -23,6 +23,7 @@ class GatewayGroupConfigurationSnapshot extends Model
         ];
     }
 
+    /** @return BelongsTo<GatewayGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(GatewayGroup::class, 'gateway_group_id');

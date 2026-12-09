@@ -41,41 +41,49 @@ class Collector extends Model
         return ['customer' => 'customer_id', 'site' => 'site_id'];
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<Site, $this> */
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);
     }
 
+    /** @return HasMany<Firewall, $this> */
     public function firewalls(): HasMany
     {
         return $this->hasMany(Firewall::class);
     }
 
+    /** @return HasMany<CollectorCredential, $this> */
     public function credentials(): HasMany
     {
         return $this->hasMany(CollectorCredential::class);
     }
 
+    /** @return HasMany<CollectorConfiguration, $this> */
     public function configurations(): HasMany
     {
         return $this->hasMany(CollectorConfiguration::class);
     }
 
+    /** @return HasMany<CollectorHeartbeat, $this> */
     public function heartbeats(): HasMany
     {
         return $this->hasMany(CollectorHeartbeat::class);
     }
 
+    /** @return HasMany<CollectorBatch, $this> */
     public function batches(): HasMany
     {
         return $this->hasMany(CollectorBatch::class);
     }
 
+    /** @return HasMany<CollectorAvailability, $this> */
     public function availability(): HasMany
     {
         return $this->hasMany(CollectorAvailability::class);

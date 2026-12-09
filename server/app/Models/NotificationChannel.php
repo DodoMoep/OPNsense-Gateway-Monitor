@@ -43,11 +43,13 @@ class NotificationChannel extends Model
         return $scope->unrestricted ? $query : $query->whereIn('customer_id', $scope->customerIds ?: [0]);
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsToMany<NotificationRule, $this> */
     public function rules(): BelongsToMany
     {
         return $this->belongsToMany(NotificationRule::class, 'notification_channel_rule');
