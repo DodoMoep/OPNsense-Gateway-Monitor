@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP tests, style, static analysis (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, mariadb]
+    services:
+      mariadb:
+        image: ${{ matrix.db == 'mariadb' && 'mariadb:11.8' || '' }}
+        env:
+          MARIADB_DATABASE: ogm_test
+          MARIADB_USER: ogm
+          MARIADB_PASSWORD: ogm
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, pdo_mysql, intl, bcmath, zip, redis
+          coverage: none
+          tools: composer:v2
+      - name: Resolve dependencies
+        run: |
+          if [ -f composer.lock ]; then composer install --no-interaction --no-progress --prefer-dist; else composer update --no-interaction --no-progress --prefer-dist; fi
+      - name: Upload resolved composer.lock
+        if: matrix.db == 'sqlite'
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: server/composer.lock
+      - name: Code style (Pint)
+        if: matrix.db == 'sqlite'
+        run: vendor/bin/pint --test -v
+      - name: Static analysis (Larastan)
+        if: matrix.db == 'sqlite'
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+      - name: Tests
+        env:
+          DB_CONNECTION: ${{ matrix.db }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: ${{ matrix.db == 'mariadb' && 'ogm_test' || ':memory:' }}
+          DB_USERNAME: ogm
+          DB_PASSWORD: ogm
+        run: php artisan test --compact
+      - name: Dependency audit
+        if: matrix.db == 'sqlite'
+        run: composer audit --no-interaction
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  go:
+    name: Collector tests and analysis
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: collector/go.mod
+          cache-dependency-path: collector/go.sum
+      - run: go mod verify
+      - run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+
+  docker:
+    name: Docker builds and compose validation
+    runs-on: ubuntu-latest
+    needs: [php, frontend, go]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build server image
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          load: true
+          tags: ghcr.io/dodomoep/opnsense-gateway-monitor-server:ci
+          build-args: APP_VERSION=ci
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+      - name: Build nginx image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/nginx/Dockerfile
+          load: true
+          tags: ghcr.io/dodomoep/opnsense-gateway-monitor-nginx:ci
+          cache-from: type=gha,scope=nginx
+          cache-to: type=gha,mode=max,scope=nginx
+      - name: Build collector image
+        uses: docker/build-push-action@v6
+        with:
+          context: collector
+          load: true
+          tags: ghcr.io/dodomoep/opnsense-gateway-monitor-collector:ci
+          build-args: VERSION=ci
+          cache-from: type=gha,scope=collector
+          cache-to: type=gha,mode=max,scope=collector
+      - name: Validate compose files
+        run: |
+          cp deploy/server/.env.example deploy/server/.env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=x/; s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=x/; s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=x/' deploy/server/.env
+          docker compose -f deploy/server/compose.yaml config -q
+          docker compose -f deploy/server/compose.yaml -f deploy/server/compose.proxy.yaml config -q
+          SERVER_URL=https://example.com docker compose -f deploy/collector/compose.yaml config -q
+      - name: End-to-end stack, backup and restore
+        run: scripts/ci/e2e.sh
+      - name: Image vulnerability scan (report)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ghcr.io/dodomoep/opnsense-gateway-monitor-server:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
