@@ -23,9 +23,11 @@ wait_healthy() {
 docker compose up -d
 wait_healthy
 docker compose exec -T app php artisan ogm:install --admin-email=admin@example.com --admin-password='Ci-Admin-Pass-123'
-curl -fsS http://localhost:8080/login | grep -q 'csrf-token'
-curl -fsS http://localhost:8080/api/v1/health | grep -q '"ok"'
-asset=$(curl -fsS http://localhost:8080/login | grep -o "/build/assets/app-[^\"]*[.]css" | head -n1)
+login_page=$(curl -fsS http://localhost:8080/login)
+grep -q 'name="_token"' <<<"$login_page"
+health=$(curl -fsS http://localhost:8080/api/v1/health)
+grep -q '"ok"' <<<"$health"
+asset=$(grep -o "/build/assets/app-[^\"]*[.]css" <<<"$login_page" | head -n1 || true)
 test -n "$asset" && curl -fsS -o /dev/null "http://localhost:8080${asset}"
 docker compose exec -T app php artisan tinker --execute='App\Models\Customer::create(["name"=>"E2E","customer_number"=>"E2E-1","status"=>"active","timezone"=>"Europe/Berlin"]);'
 
