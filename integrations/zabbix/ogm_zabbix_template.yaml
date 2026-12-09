@@ -1,0 +1,357 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: c14079387bdaae005d8f042e9ce879b3
+      name: Templates/Applications
+  templates:
+    - uuid: 1993f1587e5f2a9f17f359c88b95340a
+      template: 'OPNsense Gateway Monitor by HTTP'
+      name: 'OPNsense Gateway Monitor by HTTP'
+      description: |
+        Monitors the central OPNsense Gateway Monitor server from outside (brief section 18/24).
+        Required macros: {$OGM.URL} (e.g. https://monitor.example.com) and {$OGM.TOKEN}
+        (API token of a super administrator with ability "read"; other users only see their tenants
+        and get no server internals).
+      vendor:
+        name: OPNsense Gateway Monitor
+        version: 1.0.0
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 926450aa3143378aeb9b4ac3dc410749
+          name: 'OGM: Readiness HTTP status'
+          type: HTTP_AGENT
+          key: ogm.ready
+          delay: 1m
+          history: 7d
+          value_type: UNSIGNED
+          url: '{$OGM.URL}/health/ready'
+          retrieve_mode: HEADERS
+          output_format: RAW
+          status_codes: ''
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - 'HTTP\/[0-9.]+ ([0-9]{3})'
+                - '\1'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: 7ad27cff311cf75f1e3e73d7e380765d
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.ready)<>200'
+              name: 'OGM: server not ready (HTTP {ITEM.LASTVALUE})'
+              priority: DISASTER
+            - uuid: 7d67e9035c487d789e7547cd403d184d
+              expression: 'nodata(/OPNsense Gateway Monitor by HTTP/ogm.ready,5m)=1'
+              name: 'OGM: readiness endpoint not reachable'
+              priority: DISASTER
+        - uuid: 8c346cdb8d95f0afa8121a755d8aa1e5
+          name: 'OGM: Summary (raw)'
+          type: HTTP_AGENT
+          key: ogm.summary
+          delay: 1m
+          history: '0'
+          value_type: TEXT
+          url: '{$OGM.URL}/api/v1/system/summary'
+          headers:
+            - name: Authorization
+              value: 'Bearer {$OGM.TOKEN}'
+            - name: Accept
+              value: application/json
+          tags:
+            - tag: component
+              value: raw
+          triggers:
+            - uuid: 0d5d765a37be2afb7f6c800b1b3ef82a
+              expression: 'nodata(/OPNsense Gateway Monitor by HTTP/ogm.summary,10m)=1'
+              name: 'OGM: API summary not available (token or server problem)'
+              priority: HIGH
+        - uuid: cd1048b258b97cb5590d7cc480c57326
+          name: 'OGM: Firewalls total'
+          type: DEPENDENT
+          key: ogm.firewalls.total
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.firewalls_total'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+        - uuid: 61ee2bb844903fc6fb66781f563cd41c
+          name: 'OGM: Firewalls unreachable'
+          type: DEPENDENT
+          key: ogm.firewalls.unreachable
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.firewalls_unreachable'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: ba4f773038b3817b32b89fad9f91b6c5
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.firewalls.unreachable)>0'
+              name: 'OGM: {ITEM.LASTVALUE} firewall(s) unreachable'
+              priority: HIGH
+        - uuid: b1536aea743b9d911ad9b4d2162f71c1
+          name: 'OGM: Gateways total'
+          type: DEPENDENT
+          key: ogm.gateways.total
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.gateways_total'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+        - uuid: 9417c0bf1ebb2fcfb9572d386474cebc
+          name: 'OGM: Gateways down'
+          type: DEPENDENT
+          key: ogm.gateways.down
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.gateways_down'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: aef827e35bbae14969bc9deb486ccc90
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.gateways.down)>0'
+              name: 'OGM: {ITEM.LASTVALUE} gateway(s) down'
+              priority: AVERAGE
+        - uuid: 84feeccd6f0e04932c40812f3a8da4ee
+          name: 'OGM: Gateways unknown/stale'
+          type: DEPENDENT
+          key: ogm.gateways.unknown
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.gateways_unknown'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 0dfc0e844455f17531872a184aabfaed
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.gateways.unknown)>0'
+              name: 'OGM: {ITEM.LASTVALUE} gateway(s) without current data'
+              priority: WARNING
+        - uuid: dcceadd39dcd2361c0118b9d4b4d51a3
+          name: 'OGM: Open outages'
+          type: DEPENDENT
+          key: ogm.outages.open
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.outages_open'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+        - uuid: 214940950217cb2e47056a7b23597b46
+          name: 'OGM: Active failover episodes'
+          type: DEPENDENT
+          key: ogm.failover.open
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.failover_episodes_open'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 191e5682563f7b9cf22b580322992e89
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.failover.open)>0'
+              name: 'OGM: {ITEM.LASTVALUE} active failover episode(s)'
+              priority: WARNING
+        - uuid: d78309ceee8e26fa7384f8e6030352b0
+          name: 'OGM: Open configuration warnings'
+          type: DEPENDENT
+          key: ogm.warnings.open
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.warnings_open'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 2975e0a5567a35be9e1d00d5e99099cf
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.warnings.open)>0'
+              name: 'OGM: {ITEM.LASTVALUE} configuration warning(s)'
+              priority: INFO
+        - uuid: 67f945635ed5d8883b7f62326e84c4b3
+          name: 'OGM: Collectors total'
+          type: DEPENDENT
+          key: ogm.collectors.total
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.collectors_total'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+        - uuid: 7d5cb5bd06ab797e979e527f0d28a488
+          name: 'OGM: Collectors offline'
+          type: DEPENDENT
+          key: ogm.collectors.offline
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.collectors_offline'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 830a29d36e621dfe820227534060748f
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.collectors.offline)>0'
+              name: 'OGM: {ITEM.LASTVALUE} collector(s) offline'
+              priority: HIGH
+        - uuid: f7246cb4048becf80857e8c8a6df1e7b
+          name: 'OGM: Collector records pending sync'
+          type: DEPENDENT
+          key: ogm.collectors.pending
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.collector_pending_records'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 42d283f0367ff5071957028e92f191c7
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.collectors.pending)>{$OGM.PENDING.MAX}'
+              name: 'OGM: large collector backlog ({ITEM.LASTVALUE} records)'
+              priority: WARNING
+        - uuid: 42cf56d19b036ab0c717927ae8b52c73
+          name: 'OGM: Scheduler running'
+          type: DEPENDENT
+          key: ogm.server.scheduler
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.server.scheduler_ok'
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: fab81a500151fbe2a4e242d45f14fd37
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.server.scheduler)=0'
+              name: 'OGM: scheduler not running'
+              priority: HIGH
+        - uuid: e72df504af45ff6c9de867ee28ff4c0f
+          name: 'OGM: Failed queue jobs'
+          type: DEPENDENT
+          key: ogm.server.failed_jobs
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.server.failed_jobs'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 7689e06a976d3dd3355bd37d2c54b04d
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.server.failed_jobs)>0'
+              name: 'OGM: {ITEM.LASTVALUE} failed queue job(s)'
+              priority: WARNING
+        - uuid: 2a8b6932111c0fcc61edabd7d760edc0
+          name: 'OGM: Age of last poll/sync record'
+          type: DEPENDENT
+          key: ogm.server.last_poll_age
+          delay: '0'
+          history: 30d
+          value_type: UNSIGNED
+          units: s
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.server.last_poll_age_seconds'
+          master_item:
+            key: ogm.summary
+          tags:
+            - tag: component
+              value: monitoring
+          triggers:
+            - uuid: 1221e272905f5001f8652ec1a9d4aa9d
+              expression: 'last(/OPNsense Gateway Monitor by HTTP/ogm.server.last_poll_age)>{$OGM.POLL.AGE.MAX}'
+              name: 'OGM: no monitoring data received for {ITEM.LASTVALUE}'
+              priority: HIGH
+      macros:
+        - macro: '{$OGM.URL}'
+          value: 'https://monitor.example.com'
+        - macro: '{$OGM.TOKEN}'
+          type: SECRET_TEXT
+          description: 'API token (Profile -> API tokens, ability "read")'
+        - macro: '{$OGM.PENDING.MAX}'
+          value: '100000'
+        - macro: '{$OGM.POLL.AGE.MAX}'
+          value: '300'

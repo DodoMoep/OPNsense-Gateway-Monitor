@@ -95,3 +95,14 @@ See `docs/adr/`. Summary:
 ## Known errors
 
 None recorded yet. CI findings are added here.
+
+## Stand 2026-12-09 (Sitzungsende, Nutzungslimit)
+
+Offen / in Arbeit:
+- CI noch rot: Ergebnisse des letzten Laufs (Pint/Larastan/PHPUnit/go mod tidy) auswerten und beheben.
+  Fehler werden als Annotations ausgegeben (`scripts/ci/annotate.py`).
+- `collector/go.mod` per `go mod tidy` aus CI-Ausgabe korrigieren (Build schlägt sonst fehl).
+- `server/composer.lock` aus CI-Artefakt übernehmen.
+- Release-Workflow (Images) erst nach grüner CI prüfen.
+- Dokumentation fehlt noch: data-model, api, zabbix, notifications, statistics, backup-restore,
+  updates, security, troubleshooting, development, testing, limitations.

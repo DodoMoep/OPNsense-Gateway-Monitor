@@ -1,0 +1,589 @@
+openapi: 3.1.0
+info:
+  title: OPNsense Gateway Monitor API
+  version: "1.0.0"
+  description: |
+    Versioned REST API (`/api/v1`). Two separate authentication schemes:
+
+    * **User API** – Sanctum personal access tokens (`Authorization: Bearer ogm_...`) created in
+      *Profile → API tokens*. Tokens act with the user's permissions **and tenant scope**; objects of
+      other tenants answer `404`. Required ability: `read` or `monitoring:read`.
+    * **Collector protocol** – collector access tokens (`Authorization: Bearer ogmc_acc_...`),
+      obtained once with a registration token. Only outbound HTTPS from the collector.
+
+    All timestamps are UTC (RFC 3339). Errors use a uniform body:
+    `{"error": {"code": "...", "message": "...", "details": {...}}}`. Responses never contain
+    credentials. Rate limits: 120 req/min per user token, 600 req/min per collector.
+servers:
+  - url: https://monitor.example.com/api/v1
+tags:
+  - name: Inventory
+  - name: Monitoring
+  - name: System
+  - name: Collector protocol
+security:
+  - userToken: []
+
+paths:
+  /customers:
+    get:
+      tags: [Inventory]
+      summary: Customers visible to the token
+      parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/perPage' }]
+      responses:
+        '200': { $ref: '#/components/responses/Paginated' }
+        '401': { $ref: '#/components/responses/Error' }
+  /sites:
+    get:
+      tags: [Inventory]
+      summary: Sites
+      parameters:
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/perPage' }
+        - { name: customer_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginated' }
+  /firewalls:
+    get:
+      tags: [Inventory]
+      summary: Firewalls
+      parameters:
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/perPage' }
+        - { name: customer_id, in: query, schema: { type: integer } }
+        - { name: site_id, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Paginated firewalls
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Firewall' } }
+  /firewalls/{id}/status:
+    get:
+      tags: [Monitoring]
+      summary: Current firewall status incl. capability matrix
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Firewall'
+                      - type: object
+                        properties:
+                          last_error_class: { type: [string, 'null'] }
+                          gateways_total: { type: integer }
+                          gateways_by_state: { type: object, additionalProperties: { type: integer } }
+                          open_outages: { type: integer }
+                          open_failover_episodes: { type: integer }
+                          open_warnings: { type: integer }
+                          capabilities: { type: object, additionalProperties: { $ref: '#/components/schemas/CapabilityStatus' } }
+        '404': { $ref: '#/components/responses/Error' }
+  /firewalls/{id}/gateways:
+    get:
+      tags: [Monitoring]
+      summary: Gateways of a firewall
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Gateways
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Gateway' } } } }
+  /firewalls/{id}/default-gateways:
+    get:
+      tags: [Monitoring]
+      summary: Gateways that currently carry a default route
+      description: A default route does not prove that traffic flows through the gateway.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Default gateways
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Gateway' } }, note: { type: string } } }
+  /firewalls/{id}/gateway-groups:
+    get:
+      tags: [Monitoring]
+      summary: Gateway groups with members and derived active tier
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Groups
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/GatewayGroup' } } } }
+  /gateways/{id}/status:
+    get:
+      tags: [Monitoring]
+      summary: Gateway status with configured and effective thresholds
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Gateway
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Gateway' } } }
+  /gateways/{id}/measurements:
+    get:
+      tags: [Monitoring]
+      summary: Raw measurements (default last 24 h)
+      parameters:
+        - { $ref: '#/components/parameters/id' }
+        - { $ref: '#/components/parameters/from' }
+        - { $ref: '#/components/parameters/to' }
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/perPage' }
+      responses:
+        '200': { $ref: '#/components/responses/Paginated' }
+  /gateways/{id}/outages:
+    get:
+      tags: [Monitoring]
+      summary: Outage intervals
+      parameters:
+        - { $ref: '#/components/parameters/id' }
+        - { $ref: '#/components/parameters/from' }
+        - { $ref: '#/components/parameters/to' }
+      responses:
+        '200':
+          description: Outages
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Outage' } }
+  /gateways/{id}/statistics:
+    get:
+      tags: [Monitoring]
+      summary: Availability, coverage, outage and latency statistics for a period (default 24 h)
+      parameters:
+        - { $ref: '#/components/parameters/id' }
+        - { $ref: '#/components/parameters/from' }
+        - { $ref: '#/components/parameters/to' }
+      responses:
+        '200':
+          description: Statistics
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Statistics' } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /failover-events:
+    get:
+      tags: [Monitoring]
+      summary: Failover episodes with steps
+      parameters:
+        - { name: firewall_id, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [open, closed] } }
+        - { $ref: '#/components/parameters/from' }
+        - { $ref: '#/components/parameters/to' }
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/perPage' }
+      responses:
+        '200': { $ref: '#/components/responses/Paginated' }
+  /events:
+    get:
+      tags: [Monitoring]
+      summary: Events (newest first)
+      parameters:
+        - { name: type, in: query, description: 'Comma separated event types', schema: { type: string } }
+        - { name: severity, in: query, schema: { type: string, enum: [info, warning, critical] } }
+        - { name: customer_id, in: query, schema: { type: integer } }
+        - { name: site_id, in: query, schema: { type: integer } }
+        - { name: firewall_id, in: query, schema: { type: integer } }
+        - { name: gateway_id, in: query, schema: { type: integer } }
+        - { $ref: '#/components/parameters/from' }
+        - { $ref: '#/components/parameters/to' }
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/perPage' }
+      responses:
+        '200':
+          description: Events
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Event' } }
+  /collectors:
+    get:
+      tags: [Inventory]
+      summary: Collectors
+      responses:
+        '200': { $ref: '#/components/responses/Paginated' }
+  /collectors/{id}/status:
+    get:
+      tags: [Monitoring]
+      summary: Collector status (heartbeat, buffer, synchronization)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: Collector status }
+  /system/summary:
+    get:
+      tags: [System]
+      summary: Tenant-scoped summary for external monitoring (Zabbix)
+      description: Super administrators additionally receive server internals under `data.server`.
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Summary' } } }
+  /health:
+    get:
+      tags: [System]
+      summary: Readiness without details (no authentication)
+      security: []
+      responses:
+        '200': { description: Ready, content: { application/json: { schema: { type: object, properties: { status: { const: ok } } } } } }
+        '503': { description: Not ready }
+
+  /collector/register:
+    post:
+      tags: [Collector protocol]
+      summary: Exchange a one-time registration token for permanent collector credentials
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [registration_token, protocol_version]
+              properties:
+                registration_token: { type: string }
+                hostname: { type: string }
+                version: { type: string }
+                architecture: { type: string }
+                protocol_version: { type: integer, enum: [1] }
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  collector_uuid: { type: string, format: uuid }
+                  access_token: { type: string }
+                  heartbeat_interval: { type: integer }
+                  server_time: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /collector/configuration:
+    get:
+      tags: [Collector protocol]
+      summary: Central configuration (contains firewall API credentials; TLS only)
+      security: [{ collectorToken: [] }]
+      parameters:
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        '200': { description: Configuration (ETag header carries the version) }
+        '304': { description: Not modified }
+  /collector/heartbeat:
+    post:
+      tags: [Collector protocol]
+      summary: Heartbeat with buffer statistics, explicit data gaps and completed re-imports
+      security: [{ collectorToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Heartbeat' }
+      responses:
+        '200':
+          description: Instructions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  server_time: { type: string, format: date-time }
+                  config_version: { type: integer }
+                  rotate_credentials: { type: boolean }
+                  clock_skew_ms: { type: [integer, 'null'] }
+  /collector/batches:
+    post:
+      tags: [Collector protocol]
+      summary: Upload a batch of observation records (gzip allowed)
+      description: |
+        At-least-once delivery. The response is sent only after the data is committed; a re-sent
+        batch id returns the stored result (`replayed: true`). Records are additionally idempotent
+        by `record_id` and natural keys.
+      security: [{ collectorToken: [] }]
+      parameters:
+        - { name: Content-Encoding, in: header, schema: { type: string, enum: [gzip] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [batch_id, records]
+              properties:
+                batch_id: { type: string, format: uuid }
+                records: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/Record' } }
+      responses:
+        '200': { description: Processed, content: { application/json: { schema: { $ref: '#/components/schemas/BatchResult' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+  /collector/batches/{batchId}:
+    get:
+      tags: [Collector protocol]
+      summary: Status of a previously sent batch
+      security: [{ collectorToken: [] }]
+      parameters: [{ name: batchId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Batch, content: { application/json: { schema: { $ref: '#/components/schemas/BatchResult' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /collector/credentials/rotate:
+    post:
+      tags: [Collector protocol]
+      summary: Issue a new access token (old tokens are revoked on first use of the new one)
+      security: [{ collectorToken: [] }]
+      responses:
+        '200': { description: New token, content: { application/json: { schema: { type: object, properties: { access_token: { type: string } } } } } }
+
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer, description: 'Sanctum personal access token' }
+    collectorToken: { type: http, scheme: bearer, description: 'Collector access token (ogmc_acc_...)' }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer } }
+    page: { name: page, in: query, schema: { type: integer, minimum: 1 } }
+    perPage: { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+    from: { name: from, in: query, schema: { type: string, format: date-time } }
+    to: { name: to, in: query, schema: { type: string, format: date-time } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string, examples: [unauthenticated, forbidden, not_found, validation_failed, rate_limited] }
+                  message: { type: string }
+                  details: { type: object }
+    Paginated:
+      description: Paginated list
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Page' }
+  schemas:
+    Page:
+      type: object
+      properties:
+        data: { type: array, items: { type: object } }
+        meta: { type: object, properties: { current_page: { type: integer }, per_page: { type: integer }, total: { type: integer }, last_page: { type: integer } } }
+        links: { type: object, properties: { next: { type: [string, 'null'] }, prev: { type: [string, 'null'] } } }
+    Confidence: { type: string, enum: [confirmed, derived, assumed, unknown] }
+    CapabilityStatus:
+      type: string
+      enum: [supported, unsupported, auth_error, forbidden, tls_error, network_error, timeout, format_error, server_error, rate_limited, redirect, api_error, blocked_target, config_error]
+    Firewall:
+      type: object
+      properties:
+        id: { type: integer }
+        customer_id: { type: integer }
+        site_id: { type: integer }
+        name: { type: string }
+        hostname: { type: [string, 'null'] }
+        monitoring_mode: { type: string, enum: [direct, collector] }
+        collector_id: { type: [integer, 'null'] }
+        enabled: { type: boolean }
+        maintenance_mode: { type: boolean }
+        reachability: { type: string, enum: [reachable, unreachable, api_error, unknown] }
+        last_success_at: { type: [string, 'null'], format: date-time }
+        last_data_at: { type: [string, 'null'], format: date-time }
+        last_sync_at: { type: [string, 'null'], format: date-time }
+        opnsense_version: { type: [string, 'null'] }
+    Gateway:
+      type: object
+      properties:
+        id: { type: integer }
+        firewall_id: { type: integer }
+        uuid: { type: [string, 'null'] }
+        name: { type: string }
+        label: { type: string }
+        interface: { type: [string, 'null'] }
+        address_family: { type: [string, 'null'], enum: [inet, inet6, null] }
+        gateway_ip: { type: [string, 'null'] }
+        monitor_ip: { type: [string, 'null'] }
+        priority: { type: [integer, 'null'] }
+        connection_type: { type: [string, 'null'] }
+        state: { type: string, enum: [online, degraded, high_latency, packet_loss, down, disabled, monitoring_disabled, unknown, stale] }
+        raw_status: { type: [string, 'null'] }
+        rtt_ms: { type: [number, 'null'] }
+        rttd_ms: { type: [number, 'null'] }
+        loss_pct: { type: [number, 'null'] }
+        is_default_route: { type: boolean }
+        present_in_config: { type: boolean }
+        last_measured_at: { type: [string, 'null'], format: date-time }
+        thresholds: { type: [object, 'null'], description: '{configured: {...}, effective: {...}}' }
+    GatewayGroup:
+      type: object
+      properties:
+        id: { type: integer }
+        uuid: { type: [string, 'null'] }
+        name: { type: string }
+        trigger: { type: [string, 'null'] }
+        derived:
+          type: object
+          properties:
+            status: { type: string, enum: [ok, failover_active, unavailable, unknown] }
+            active_tier: { type: [integer, 'null'] }
+            confidence: { const: derived }
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              gateway_name: { type: string }
+              tier: { type: integer }
+              missing: { type: boolean }
+              state: { type: [string, 'null'] }
+    Outage:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [down, packet_loss, high_latency] }
+        started_at: { type: [string, 'null'], format: date-time, description: 'null = unknown start (never invented)' }
+        start_lower_bound: { type: [string, 'null'], format: date-time }
+        ended_at: { type: [string, 'null'], format: date-time }
+        duration_seconds: { type: [integer, 'null'] }
+        status: { type: string, enum: [open, closed] }
+        source: { type: string, enum: [gateway_log, status] }
+        confidence: { $ref: '#/components/schemas/Confidence' }
+    Statistics:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        availability_pct: { type: [number, 'null'], description: '(known - down) / known; unknown time is excluded' }
+        coverage_pct: { type: [number, 'null'] }
+        known_seconds: { type: integer }
+        unknown_seconds: { type: integer }
+        down_seconds: { type: integer }
+        degraded_seconds: { type: integer }
+        maintenance_seconds: { type: integer }
+        outage_count: { type: integer }
+        outage_seconds: { type: integer }
+        outage_avg_seconds: { type: [integer, 'null'] }
+        outage_max_seconds: { type: integer }
+        rtt_avg_ms: { type: [number, 'null'] }
+        rtt_max_ms: { type: [number, 'null'] }
+        loss_avg_pct: { type: [number, 'null'] }
+        failover_count: { type: integer }
+        failback_count: { type: integer }
+        replacement_route_seconds: { type: integer }
+    Event:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          enum: [gateway_down, gateway_recovered, gateway_degraded, gateway_high_latency, gateway_packet_loss, default_route_changed, failover, failback, all_monitored_gateways_down, firewall_unreachable, firewall_recovered, collector_offline, collector_online, collector_synchronizing, configuration_changed, configuration_warning, data_gap]
+        severity: { type: string, enum: [info, warning, critical] }
+        confidence: { $ref: '#/components/schemas/Confidence' }
+        occurred_at: { type: string, format: date-time }
+        received_at: { type: string, format: date-time }
+        historical: { type: boolean, description: 'received late (collector backlog / historical import)' }
+        summary: { type: string }
+        details: { type: [object, 'null'] }
+    Summary:
+      type: object
+      properties:
+        version: { type: string }
+        firewalls_total: { type: integer }
+        firewalls_unreachable: { type: integer }
+        gateways_total: { type: integer }
+        gateways_down: { type: integer }
+        gateways_unknown: { type: integer }
+        outages_open: { type: integer }
+        failover_episodes_open: { type: integer }
+        warnings_open: { type: integer }
+        collectors_total: { type: integer }
+        collectors_offline: { type: integer }
+        collector_pending_records: { type: integer }
+        server:
+          type: object
+          properties:
+            readiness: { type: string }
+            scheduler_ok: { type: boolean }
+            failed_jobs: { type: integer }
+            last_poll_age_seconds: { type: [integer, 'null'] }
+    Record:
+      type: object
+      description: Observation envelope (ADR-0002). `payload` is the verbatim OPNsense JSON (routes may be compacted).
+      required: [record_id, firewall_id, kind, observed_at]
+      properties:
+        record_id: { type: string, format: uuid }
+        firewall_id: { type: integer }
+        kind: { type: string, enum: [gateway_status, routes, log_rows, gateway_config, routing_settings, group_config, poll_error] }
+        endpoint: { type: string }
+        observed_at: { type: string, format: date-time }
+        http_status: { type: [integer, 'null'] }
+        duration_ms: { type: [integer, 'null'] }
+        error_class: { type: [string, 'null'] }
+        error: { type: [string, 'null'] }
+        payload: {}
+    BatchResult:
+      type: object
+      properties:
+        batch_id: { type: string }
+        status: { type: string, enum: [received, processed, failed] }
+        record_count: { type: integer }
+        accepted: { type: integer }
+        duplicates: { type: integer }
+        rejected: { type: integer }
+        errors: { type: array, items: { type: object, properties: { record_id: { type: [string, 'null'] }, error: { type: string } } } }
+        replayed: { type: boolean }
+    Heartbeat:
+      type: object
+      required: [timestamp]
+      properties:
+        collector_uuid: { type: string }
+        version: { type: string }
+        protocol_version: { type: integer }
+        architecture: { type: string }
+        hostname: { type: string }
+        uptime_seconds: { type: integer }
+        config_version: { type: integer }
+        firewall_count: { type: integer }
+        pending_records: { type: integer }
+        buffer_bytes: { type: integer }
+        oldest_pending_at: { type: [string, 'null'], format: date-time }
+        last_sync_at: { type: [string, 'null'], format: date-time }
+        free_disk_bytes: { type: integer }
+        health: { type: string, enum: [ok, degraded, failed] }
+        health_details: { type: object }
+        timestamp: { type: string, format: date-time }
+        data_gaps:
+          type: array
+          items:
+            type: object
+            properties:
+              firewall_id: { type: integer }
+              data_type: { type: string }
+              from: { type: string, format: date-time }
+              to: { type: string, format: date-time }
+              reason: { type: string }
+        completed_reimports:
+          type: array
+          items: { type: object, properties: { id: { type: string }, firewall_id: { type: integer } } }
