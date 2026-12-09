@@ -3,7 +3,7 @@
 # lockfile as the server image of the same release (Vite output is deterministic).
 # Build context: repository root.
 
-FROM node:22-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /app
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --no-audit --no-fund
