@@ -16,6 +16,6 @@
 * **Minimale Rechte**: OPNsense bietet keine rein lesenden API-Scopes; die vergebenen Privilegien erlauben
   technisch auch Änderungen (der Monitor nutzt sie nicht).
 * **Fehlende Heartbeats** beweisen weder Strom- noch Internetausfall am Standort.
-* **Larastan** läuft derzeit auf Level 1 (siehe `IMPLEMENTATION_STATUS.md`).
+* **Larastan** läuft auf Level 5; höhere Stufen sind offen (siehe `IMPLEMENTATION_STATUS.md`).
 * **2FA-Einrichtung** ohne QR-Code (Schlüssel bzw. `otpauth://`-URI manuell übernehmen), da die CSP keine
   externen Bibliotheken zur QR-Erzeugung lädt.

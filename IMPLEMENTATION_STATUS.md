@@ -45,7 +45,7 @@ green is tracked under *Verification* below.
 | Fixture anonymization (no public IPs/hostnames/paths) | local | passed |
 | Vite/JS build | local + CI | passed (CI run 48326617165) |
 | PHPUnit (SQLite + MariaDB) | CI only | passed |
-| Pint / Larastan (level 1) | CI only | passed |
+| Pint / Larastan (level 5) | CI only | passed (CI run 48415144745) |
 | Go test / vet / govulncheck / go mod tidy | CI only | passed |
 | Docker builds, compose config, e2e stack + backup/restore | CI only | passed |
 | Multi-arch GHCR release incl. Trivy scan | CI only | passed (run 48328331544) |
@@ -89,7 +89,7 @@ See `docs/adr/`. Summary:
 ## Open tasks
 
 - Commit `server/composer.lock` (resolved in CI; artifact download requires authentication).
-- Raise Larastan level (relations now carry generic return types).
+- Raise Larastan beyond level 5 (level 6 requires iterable value types on all array parameters/returns).
 - Run the real-device integration checklist in `docs/testing.md` against an OPNsense 26.7 test
   firewall and record the results here.
 - Release `v1.0.0` tagged 2026-12-09.
@@ -108,6 +108,8 @@ See `docs/adr/`. Summary:
 | go.mod not tidy; `go vet` lostcancel; gofmt | go.mod/go.sum from CI tidy output, fixes |
 | govulncheck: stdlib vulnerabilities with Go 1.26.0 toolchain | CI uses current Go 1.27 |
 
-Larastan runs at **level 1**: levels ≥ 2 report ~120 findings caused by cast/relation inference
-(datetime casts declared in `casts()` seen as string, relations without generic return types).
-Open task: add generic `@return BelongsTo<…, $this>` annotations and raise the level.
+| Larastan ≥ 2: datetime/array casts declared in `casts()` were not picked up (fields seen as string) | casts declared as `protected $casts` properties; relations carry generic return types |
+
+Larastan runs at **level 5** (86 findings at first, fixed). Model casts are declared as
+`protected $casts` properties because Larastan did not evaluate the `casts()` method in this
+setup; `scripts/dev/generate-models.mjs` generates the same form.
