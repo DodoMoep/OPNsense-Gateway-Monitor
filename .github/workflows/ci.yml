@@ -179,7 +179,13 @@ jobs:
           docker compose -f deploy/server/compose.yaml -f deploy/server/compose.proxy.yaml config -q
           SERVER_URL=https://example.com docker compose -f deploy/collector/compose.yaml config -q
       - name: End-to-end stack, backup and restore
-        run: scripts/ci/e2e.sh
+        run: |
+          scripts/ci/e2e.sh > e2e.log 2>&1 || {
+            cat e2e.log
+            python3 scripts/ci/annotate.py text e2e < e2e.log
+            exit 1
+          }
+          cat e2e.log
       - name: Image vulnerability scan (report)
         uses: aquasecurity/trivy-action@v0.36.0
         with:

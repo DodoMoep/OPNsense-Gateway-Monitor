@@ -2,6 +2,8 @@
 # CI end-to-end test of the production compose stack with locally built images:
 # start -> install admin -> create data -> backup -> destroy everything -> restore -> verify.
 set -euo pipefail
+trap 'rc=$?; if [ $rc -ne 0 ]; then echo "=== e2e failed (exit $rc) at line $LINENO"; docker compose ps -a; docker compose logs --tail=80 app worker scheduler nginx mariadb redis; fi' EXIT
+set -x
 cd "$(dirname "$0")/../../deploy/server"
 export OGM_VERSION=ci
 export COMPOSE="docker compose"
