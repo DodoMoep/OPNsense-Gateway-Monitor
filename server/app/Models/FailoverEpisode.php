@@ -15,14 +15,11 @@ class FailoverEpisode extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'started_at' => 'datetime',
-            'ended_at' => 'datetime',
-            'path' => 'array',
-        ];
-    }
+    protected $casts = [
+        'started_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'path' => 'array',
+    ];
 
     public static function tenantColumns(): array
     {

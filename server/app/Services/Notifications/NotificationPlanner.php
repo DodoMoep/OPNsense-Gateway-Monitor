@@ -201,9 +201,9 @@ class NotificationPlanner
                             'scheduled_for' => now(),
                             'payload' => [
                                 'firewall_id' => (int) $group->firewall_id,
-                                'events' => (int) $group->total,
-                                'first_at' => (string) $group->first_at,
-                                'last_at' => (string) $group->last_at,
+                                'events' => (int) $group->getAttribute('total'),
+                                'first_at' => (string) $group->getAttribute('first_at'),
+                                'last_at' => (string) $group->getAttribute('last_at'),
                             ],
                         ],
                     );

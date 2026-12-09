@@ -16,15 +16,12 @@ class FirewallConfigurationSnapshot extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'captured_at' => 'datetime',
-            'last_seen_at' => 'datetime',
-            'received_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'payload' => 'array',
+        'captured_at' => 'datetime',
+        'last_seen_at' => 'datetime',
+        'received_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

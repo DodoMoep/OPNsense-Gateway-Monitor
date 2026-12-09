@@ -13,15 +13,12 @@ class GatewayConfigurationSnapshot extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'config' => 'array',
-            'changes' => 'array',
-            'valid_from' => 'datetime',
-            'valid_to' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'config' => 'array',
+        'changes' => 'array',
+        'valid_from' => 'datetime',
+        'valid_to' => 'datetime',
+    ];
 
     /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo

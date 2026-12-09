@@ -16,15 +16,12 @@ class RawLog extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'logged_at' => 'datetime',
-            'received_at' => 'datetime',
-            'processed_at' => 'datetime',
-            'timestamp_ambiguous' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'logged_at' => 'datetime',
+        'received_at' => 'datetime',
+        'processed_at' => 'datetime',
+        'timestamp_ambiguous' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

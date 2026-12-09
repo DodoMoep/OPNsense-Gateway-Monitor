@@ -16,15 +16,12 @@ class RoutingSnapshot extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'default_routes' => 'array',
-            'valid_from' => 'datetime',
-            'valid_to' => 'datetime',
-            'last_seen_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'default_routes' => 'array',
+        'valid_from' => 'datetime',
+        'valid_to' => 'datetime',
+        'last_seen_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

@@ -17,13 +17,10 @@ class NotificationChannel extends Model
 
     protected $hidden = ['config'];
 
-    protected function casts(): array
-    {
-        return [
-            'config' => 'encrypted:array',
-            'is_enabled' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'config' => 'encrypted:array',
+        'is_enabled' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

@@ -16,13 +16,10 @@ class AuditLog extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'changes' => 'array',
-            'created_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'changes' => 'array',
+        'created_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

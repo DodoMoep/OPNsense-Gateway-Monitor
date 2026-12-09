@@ -16,13 +16,10 @@ class MonitoringRun extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'observed_at' => 'datetime',
-            'received_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'observed_at' => 'datetime',
+        'received_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

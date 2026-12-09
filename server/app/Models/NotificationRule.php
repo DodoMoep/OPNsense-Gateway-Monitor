@@ -15,16 +15,13 @@ class NotificationRule extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'event_types' => 'array',
-            'notify_recovery' => 'boolean',
-            'include_historical' => 'boolean',
-            'send_offline_summary' => 'boolean',
-            'is_enabled' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'event_types' => 'array',
+        'notify_recovery' => 'boolean',
+        'include_historical' => 'boolean',
+        'send_offline_summary' => 'boolean',
+        'is_enabled' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

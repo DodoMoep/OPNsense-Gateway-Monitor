@@ -46,27 +46,24 @@ class Firewall extends Model
 
     protected $hidden = ['api_key', 'api_secret', 'ca_certificate', 'latest_routes'];
 
-    protected function casts(): array
-    {
-        return [
-            'api_key' => 'encrypted',
-            'api_secret' => 'encrypted',
-            'intervals' => 'array',
-            'latest_routes' => 'array',
-            'collector_reimport' => 'array',
-            'verify_tls' => 'boolean',
-            'allow_insecure_tls' => 'boolean',
-            'allow_parallel_collection' => 'boolean',
-            'is_enabled' => 'boolean',
-            'maintenance_mode' => 'boolean',
-            'last_success_at' => 'datetime',
-            'last_attempt_at' => 'datetime',
-            'last_data_at' => 'datetime',
-            'last_sync_at' => 'datetime',
-            'latest_routes_at' => 'datetime',
-            'initial_import_completed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'api_key' => 'encrypted',
+        'api_secret' => 'encrypted',
+        'intervals' => 'array',
+        'latest_routes' => 'array',
+        'collector_reimport' => 'array',
+        'verify_tls' => 'boolean',
+        'allow_insecure_tls' => 'boolean',
+        'allow_parallel_collection' => 'boolean',
+        'is_enabled' => 'boolean',
+        'maintenance_mode' => 'boolean',
+        'last_success_at' => 'datetime',
+        'last_attempt_at' => 'datetime',
+        'last_data_at' => 'datetime',
+        'last_sync_at' => 'datetime',
+        'latest_routes_at' => 'datetime',
+        'initial_import_completed_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

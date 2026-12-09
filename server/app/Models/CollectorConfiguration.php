@@ -13,15 +13,12 @@ class CollectorConfiguration extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'config' => 'array',
-            'created_at' => 'datetime',
-            'delivered_at' => 'datetime',
-            'applied_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'config' => 'array',
+        'created_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'applied_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo

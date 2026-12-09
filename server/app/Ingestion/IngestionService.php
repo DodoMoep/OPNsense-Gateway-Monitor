@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -135,6 +136,7 @@ class IngestionService
             'routing_settings' => $this->config->routingSettings($firewall, $payload, $observedAt),
             'group_config' => $this->config->groups($firewall, $payload, $observedAt, $dirty),
             'poll_error' => null,
+            default => throw new InvalidArgumentException('unknown record kind: '.$kind),
         };
 
         $this->availability->observe(

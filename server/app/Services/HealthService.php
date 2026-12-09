@@ -109,7 +109,7 @@ class HealthService
                 ->map(fn ($r) => [
                     'version' => $r->version,
                     'protocol_version' => $r->protocol_version,
-                    'total' => (int) $r->total,
+                    'total' => (int) $r->getAttribute('total'),
                     'compatible' => $r->protocol_version === null || in_array((int) $r->protocol_version, $supported, true),
                 ])->all(),
         ];

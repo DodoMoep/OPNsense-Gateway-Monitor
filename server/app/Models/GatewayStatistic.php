@@ -20,16 +20,13 @@ class GatewayStatistic extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'period_start' => 'datetime',
-            'computed_at' => 'datetime',
-            'rtt_avg_ms' => 'float',
-            'rtt_max_ms' => 'float',
-            'loss_avg_pct' => 'float',
-        ];
-    }
+    protected $casts = [
+        'period_start' => 'datetime',
+        'computed_at' => 'datetime',
+        'rtt_avg_ms' => 'float',
+        'rtt_max_ms' => 'float',
+        'loss_avg_pct' => 'float',
+    ];
 
     public static function forPeriod(string $period): Builder
     {

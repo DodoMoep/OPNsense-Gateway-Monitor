@@ -115,10 +115,10 @@ class GatewayStatisticsCalculator
             'failover_count' => $failovers,
             'failback_count' => $failbacks,
             'replacement_route_seconds' => Intervals::length(Intervals::clip($replacement, $a, $b)),
-            'rtt_avg_ms' => $measurements?->rtt_avg !== null ? round((float) $measurements->rtt_avg, 3) : null,
-            'rtt_max_ms' => $measurements?->rtt_max !== null ? round((float) $measurements->rtt_max, 3) : null,
-            'loss_avg_pct' => $measurements?->loss_avg !== null ? round((float) $measurements->loss_avg, 2) : null,
-            'samples' => (int) ($measurements->samples ?? 0),
+            'rtt_avg_ms' => $measurements?->getAttribute('rtt_avg') !== null ? round((float) $measurements->getAttribute('rtt_avg'), 3) : null,
+            'rtt_max_ms' => $measurements?->getAttribute('rtt_max') !== null ? round((float) $measurements->getAttribute('rtt_max'), 3) : null,
+            'loss_avg_pct' => $measurements?->getAttribute('loss_avg') !== null ? round((float) $measurements->getAttribute('loss_avg'), 2) : null,
+            'samples' => (int) ($measurements?->getAttribute('samples') ?? 0),
         ];
     }
 

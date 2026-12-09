@@ -66,16 +66,13 @@ class Event extends Model
     /** occurred_at / received_at replace the default timestamps. */
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'details' => 'array',
-            'occurred_at' => 'datetime',
-            'received_at' => 'datetime',
-            'notified_at' => 'datetime',
-            'is_historical' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'details' => 'array',
+        'occurred_at' => 'datetime',
+        'received_at' => 'datetime',
+        'notified_at' => 'datetime',
+        'is_historical' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

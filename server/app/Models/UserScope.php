@@ -11,12 +11,9 @@ class UserScope extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
 
-        ];
-    }
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

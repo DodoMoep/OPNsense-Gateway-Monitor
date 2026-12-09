@@ -47,7 +47,7 @@ for (const [name, table, opt] of models) {
   let body = '';
   for (const [method, type, related, fk] of opt.rel) {
     uses.add(`Illuminate\\Database\\Eloquent\\Relations\\${relTypes[type]}`);
-    body += `\n    public function ${method}(): ${relTypes[type]}\n    {\n        return $this->${type}(${related}::class${fk ? `, '${fk}'` : ''});\n    }\n`;
+    body += `\n    /** @return ${relTypes[type]}<${related}, $this> */\n    public function ${method}(): ${relTypes[type]}\n    {\n        return $this->${type}(${related}::class${fk ? `, '${fk}'` : ''});\n    }\n`;
   }
   let traits = '';
   let tenant = '';
@@ -57,7 +57,7 @@ for (const [name, table, opt] of models) {
     const cols = Object.entries(opt.tenant).map(([k, v]) => `'${k}' => '${v}'`).join(', ');
     tenant = `\n    public static function tenantColumns(): array\n    {\n        return [${cols}];\n    }\n`;
   }
-  const casts = Object.entries(opt.casts).map(([k, v]) => `            '${k}' => '${v}',`).join('\n');
+  const casts = Object.entries(opt.casts).map(([k, v]) => `        '${k}' => '${v}',`).join('\n');
   const php = `<?php
 
 namespace App\\Models;
@@ -70,12 +70,9 @@ ${traits}    protected $table = '${table}';
 
     protected $guarded = ['id'];
 ${opt.hidden ? `\n    protected $hidden = [${opt.hidden.map((h) => `'${h}'`).join(', ')}];\n` : ''}${opt.noTimestamps ? '\n    public $timestamps = false;\n' : ''}
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
 ${casts}
-        ];
-    }
+    ];
 ${tenant}${body}}
 `;
   fs.writeFileSync(path.join(dir, `${name}.php`), php);

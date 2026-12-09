@@ -14,15 +14,12 @@ class GatewayOutage extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'started_at' => 'datetime',
-            'start_lower_bound' => 'datetime',
-            'ended_at' => 'datetime',
-            'evidence' => 'array',
-        ];
-    }
+    protected $casts = [
+        'started_at' => 'datetime',
+        'start_lower_bound' => 'datetime',
+        'ended_at' => 'datetime',
+        'evidence' => 'array',
+    ];
 
     public static function tenantColumns(): array
     {

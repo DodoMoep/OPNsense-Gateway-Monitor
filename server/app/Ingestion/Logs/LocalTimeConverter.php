@@ -68,7 +68,7 @@ final class LocalTimeConverter
     private function candidates(string $local): array
     {
         $naive = CarbonImmutable::createFromFormat('Y-m-d\TH:i:s', $local, 'UTC');
-        if ($naive === false) {
+        if (! $naive) {
             return [CarbonImmutable::parse($local, $this->zone)->utc()];
         }
         $out = [];
@@ -106,6 +106,6 @@ final class LocalTimeConverter
     {
         $naive = CarbonImmutable::createFromFormat('Y-m-d\TH:i:s', self::normalize($local) ?? $local, 'UTC');
 
-        return $naive === false ? $local : $naive->subSeconds($seconds)->format('Y-m-d\TH:i:s');
+        return ! $naive ? $local : $naive->subSeconds($seconds)->format('Y-m-d\TH:i:s');
     }
 }

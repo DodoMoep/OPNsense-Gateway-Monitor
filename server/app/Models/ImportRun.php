@@ -16,17 +16,14 @@ class ImportRun extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'anomalies' => 'array',
-            'started_at' => 'datetime',
-            'finished_at' => 'datetime',
-            'reached_watermark' => 'boolean',
-            'reached_end' => 'boolean',
-            'gap_detected' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'anomalies' => 'array',
+        'started_at' => 'datetime',
+        'finished_at' => 'datetime',
+        'reached_watermark' => 'boolean',
+        'reached_end' => 'boolean',
+        'gap_detected' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

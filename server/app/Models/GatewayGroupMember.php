@@ -11,13 +11,10 @@ class GatewayGroupMember extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_missing' => 'boolean',
-            'tier' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'is_missing' => 'boolean',
+        'tier' => 'integer',
+    ];
 
     /** @return BelongsTo<GatewayGroup, $this> */
     public function group(): BelongsTo

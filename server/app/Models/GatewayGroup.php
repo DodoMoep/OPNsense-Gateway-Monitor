@@ -13,15 +13,12 @@ class GatewayGroup extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'present_in_config' => 'boolean',
-            'derived_active_tier' => 'integer',
-            'derived_at' => 'datetime',
-            'config_seen_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'present_in_config' => 'boolean',
+        'derived_active_tier' => 'integer',
+        'derived_at' => 'datetime',
+        'config_seen_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

@@ -14,15 +14,12 @@ class MaintenanceWindow extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-            'suppress_notifications' => 'boolean',
-            'exclude_from_sla' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'suppress_notifications' => 'boolean',
+        'exclude_from_sla' => 'boolean',
+    ];
 
     public static function tenantColumns(): array
     {

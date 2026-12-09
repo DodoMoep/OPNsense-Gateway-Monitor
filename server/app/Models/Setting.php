@@ -15,10 +15,7 @@ class Setting extends Model
 
     protected $guarded = [];
 
-    protected function casts(): array
-    {
-        return ['value' => 'json'];
-    }
+    protected $casts = ['value' => 'json'];
 
     public static function read(string $key, mixed $default = null): mixed
     {

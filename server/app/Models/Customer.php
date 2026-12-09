@@ -20,10 +20,7 @@ class Customer extends Model
         'contact_phone', 'status', 'timezone', 'notifications_enabled',
     ];
 
-    protected function casts(): array
-    {
-        return ['notifications_enabled' => 'boolean'];
-    }
+    protected $casts = ['notifications_enabled' => 'boolean'];
 
     public static function tenantColumns(): array
     {

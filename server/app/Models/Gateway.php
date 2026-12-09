@@ -36,28 +36,25 @@ class Gateway extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'thresholds' => 'array',
-            'is_upstream' => 'boolean',
-            'is_default_candidate' => 'boolean',
-            'is_disabled' => 'boolean',
-            'is_dynamic' => 'boolean',
-            'monitoring_disabled' => 'boolean',
-            'force_down' => 'boolean',
-            'is_default_route' => 'boolean',
-            'present_in_config' => 'boolean',
-            'rtt_ms' => 'float',
-            'rttd_ms' => 'float',
-            'loss_pct' => 'float',
-            'priority' => 'integer',
-            'last_state_change_at' => 'datetime',
-            'last_measured_at' => 'datetime',
-            'default_route_since' => 'datetime',
-            'config_seen_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'thresholds' => 'array',
+        'is_upstream' => 'boolean',
+        'is_default_candidate' => 'boolean',
+        'is_disabled' => 'boolean',
+        'is_dynamic' => 'boolean',
+        'monitoring_disabled' => 'boolean',
+        'force_down' => 'boolean',
+        'is_default_route' => 'boolean',
+        'present_in_config' => 'boolean',
+        'rtt_ms' => 'float',
+        'rttd_ms' => 'float',
+        'loss_pct' => 'float',
+        'priority' => 'integer',
+        'last_state_change_at' => 'datetime',
+        'last_measured_at' => 'datetime',
+        'default_route_since' => 'datetime',
+        'config_seen_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

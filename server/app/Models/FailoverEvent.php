@@ -14,14 +14,11 @@ class FailoverEvent extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'started_at' => 'datetime',
-            'ended_at' => 'datetime',
-            'related_outage_ids' => 'array',
-        ];
-    }
+    protected $casts = [
+        'started_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'related_outage_ids' => 'array',
+    ];
 
     public static function tenantColumns(): array
     {

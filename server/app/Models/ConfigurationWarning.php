@@ -14,16 +14,13 @@ class ConfigurationWarning extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'context' => 'array',
-            'first_detected_at' => 'datetime',
-            'last_detected_at' => 'datetime',
-            'resolved_at' => 'datetime',
-            'acknowledged_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'context' => 'array',
+        'first_detected_at' => 'datetime',
+        'last_detected_at' => 'datetime',
+        'resolved_at' => 'datetime',
+        'acknowledged_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

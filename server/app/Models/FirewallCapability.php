@@ -16,12 +16,9 @@ class FirewallCapability extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'checked_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'checked_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

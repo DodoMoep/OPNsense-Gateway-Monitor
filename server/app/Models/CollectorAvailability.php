@@ -13,14 +13,11 @@ class CollectorAvailability extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'started_at' => 'datetime',
-            'ended_at' => 'datetime',
-            'last_observed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'started_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'last_observed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo

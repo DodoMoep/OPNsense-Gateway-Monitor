@@ -13,16 +13,13 @@ class CollectorBatch extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'result' => 'array',
-            'received_at' => 'datetime',
-            'processed_at' => 'datetime',
-            'oldest_observed_at' => 'datetime',
-            'newest_observed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'result' => 'array',
+        'received_at' => 'datetime',
+        'processed_at' => 'datetime',
+        'oldest_observed_at' => 'datetime',
+        'newest_observed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo

@@ -13,14 +13,11 @@ class CollectorHeartbeat extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'sent_at' => 'datetime',
-            'received_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'payload' => 'array',
+        'sent_at' => 'datetime',
+        'received_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo

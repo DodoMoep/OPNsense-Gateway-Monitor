@@ -79,6 +79,7 @@ class GatewayController extends WebController
             ->whereBetween('measured_at', [$from, $to])->orderBy('measured_at')
             ->get(['measured_at', 'rtt_ms', 'rttd_ms', 'loss_pct', 'state']);
 
+        /** @var array<int, array{n: int, rtt: float, rttd: float, loss: float, rttMax: float, down: bool}> $series */
         $series = [];
         foreach ($rows as $row) {
             $key = intdiv($row->measured_at->getTimestamp(), $bucket) * $bucket;

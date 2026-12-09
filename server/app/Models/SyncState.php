@@ -14,16 +14,13 @@ class SyncState extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'watermark_at' => 'datetime',
-            'last_observed_at' => 'datetime',
-            'last_success_at' => 'datetime',
-            'last_attempt_at' => 'datetime',
-            'next_attempt_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'watermark_at' => 'datetime',
+        'last_observed_at' => 'datetime',
+        'last_success_at' => 'datetime',
+        'last_attempt_at' => 'datetime',
+        'next_attempt_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {

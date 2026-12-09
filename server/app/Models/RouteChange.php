@@ -14,13 +14,10 @@ class RouteChange extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'changed_at' => 'datetime',
-            'down_gateways' => 'array',
-        ];
-    }
+    protected $casts = [
+        'changed_at' => 'datetime',
+        'down_gateways' => 'array',
+    ];
 
     public static function tenantColumns(): array
     {

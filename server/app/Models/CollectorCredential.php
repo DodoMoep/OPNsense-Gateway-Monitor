@@ -13,15 +13,12 @@ class CollectorCredential extends Model
 
     protected $hidden = ['token_hash'];
 
-    protected function casts(): array
-    {
-        return [
-            'expires_at' => 'datetime',
-            'used_at' => 'datetime',
-            'revoked_at' => 'datetime',
-            'last_used_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'expires_at' => 'datetime',
+        'used_at' => 'datetime',
+        'revoked_at' => 'datetime',
+        'last_used_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Collector, $this> */
     public function collector(): BelongsTo

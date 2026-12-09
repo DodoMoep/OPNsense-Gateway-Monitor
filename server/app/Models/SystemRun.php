@@ -12,12 +12,9 @@ class SystemRun extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'result' => 'array',
-            'started_at' => 'datetime',
-            'finished_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'result' => 'array',
+        'started_at' => 'datetime',
+        'finished_at' => 'datetime',
+    ];
 }

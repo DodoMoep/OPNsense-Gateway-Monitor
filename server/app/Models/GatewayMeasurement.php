@@ -13,15 +13,12 @@ class GatewayMeasurement extends Model
 
     public $timestamps = false;
 
-    protected function casts(): array
-    {
-        return [
-            'measured_at' => 'datetime',
-            'rtt_ms' => 'float',
-            'rttd_ms' => 'float',
-            'loss_pct' => 'float',
-        ];
-    }
+    protected $casts = [
+        'measured_at' => 'datetime',
+        'rtt_ms' => 'float',
+        'rttd_ms' => 'float',
+        'loss_pct' => 'float',
+    ];
 
     /** @return BelongsTo<Gateway, $this> */
     public function gateway(): BelongsTo

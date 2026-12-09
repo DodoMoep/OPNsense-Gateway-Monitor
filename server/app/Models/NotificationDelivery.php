@@ -11,14 +11,11 @@ class NotificationDelivery extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'scheduled_for' => 'datetime',
-            'sent_at' => 'datetime',
-            'payload' => 'array',
-        ];
-    }
+    protected $casts = [
+        'scheduled_for' => 'datetime',
+        'sent_at' => 'datetime',
+        'payload' => 'array',
+    ];
 
     /** @return BelongsTo<NotificationRule, $this> */
     public function rule(): BelongsTo

@@ -23,18 +23,15 @@ class Collector extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'health_details' => 'array',
-            'rotation_requested' => 'boolean',
-            'oldest_pending_at' => 'datetime',
-            'registered_at' => 'datetime',
-            'last_heartbeat_at' => 'datetime',
-            'last_sync_at' => 'datetime',
-            'last_config_fetch_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'health_details' => 'array',
+        'rotation_requested' => 'boolean',
+        'oldest_pending_at' => 'datetime',
+        'registered_at' => 'datetime',
+        'last_heartbeat_at' => 'datetime',
+        'last_sync_at' => 'datetime',
+        'last_config_fetch_at' => 'datetime',
+    ];
 
     public static function tenantColumns(): array
     {
