@@ -46,6 +46,23 @@ class TargetGuard
         $host = trim($parts['host'], '[]');
         $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
 
+        return ['scheme' => $scheme] + $this->checkHost($host, $port, $allowPrivate);
+    }
+
+    /**
+     * Host check for non-HTTP targets (SMTP). Same rules as {@see check()}.
+     *
+     * @return array{host:string, port:int, ips:list<string>}
+     *
+     * @throws BlockedTargetException
+     */
+    public function checkHost(string $host, int $port, bool $allowPrivate = true): array
+    {
+        $host = trim(strtolower($host), '[] ');
+        if ($host === '' || $port < 1 || $port > 65535 || preg_match('/[^a-z0-9.:\-]/', $host)) {
+            throw new BlockedTargetException('invalid_url');
+        }
+
         $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : $this->resolve($host);
         if ($ips === []) {
             throw new BlockedTargetException('unresolvable_host');
@@ -62,7 +79,7 @@ class TargetGuard
             }
         }
 
-        return ['scheme' => $scheme, 'host' => $host, 'port' => $port, 'ips' => array_values($ips)];
+        return ['host' => $host, 'port' => $port, 'ips' => array_values($ips)];
     }
 
     /**

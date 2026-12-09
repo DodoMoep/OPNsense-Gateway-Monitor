@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Web\AuditController;
+use App\Http\Controllers\Web\BrandingController;
 use App\Http\Controllers\Web\CollectorController;
 use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\DashboardController;
@@ -13,6 +14,12 @@ use App\Http\Controllers\Web\GroupController;
 use App\Http\Controllers\Web\HealthController;
 use App\Http\Controllers\Web\MaintenanceController;
 use App\Http\Controllers\Web\NotificationController;
+use App\Http\Controllers\Web\Notifications\DeliveryLogController;
+use App\Http\Controllers\Web\Notifications\NotificationRuleController;
+use App\Http\Controllers\Web\Notifications\NotificationTemplateController;
+use App\Http\Controllers\Web\Notifications\RecipientController;
+use App\Http\Controllers\Web\Notifications\ReportScheduleController;
+use App\Http\Controllers\Web\Notifications\TransportProfileController;
 use App\Http\Controllers\Web\OutageController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\SiteController;
@@ -27,6 +34,9 @@ Route::get('/health/live', [HealthController::class, 'live'])->name('health.live
 Route::get('/health/ready', [HealthController::class, 'ready'])->name('health.ready');
 
 Route::post('/locale', [ProfileController::class, 'locale'])->name('locale');
+
+// Logos used in notification e-mails (random key, no tokens).
+Route::get('/branding/logo/{key}', [BrandingController::class, 'logo'])->where('key', '[A-Za-z0-9\-]+')->name('branding.logo');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -80,14 +90,62 @@ Route::middleware(['auth', 'active', '2fa'])->group(function () {
     Route::get('warnings', [WarningController::class, 'index'])->name('warnings.index');
     Route::post('warnings/{warning}/acknowledge', [WarningController::class, 'acknowledge'])->name('warnings.acknowledge');
 
-    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('notifications/channels', [NotificationController::class, 'storeChannel'])->name('notifications.channels.store');
-    Route::put('notifications/channels/{channel}', [NotificationController::class, 'updateChannel'])->name('notifications.channels.update');
-    Route::delete('notifications/channels/{channel}', [NotificationController::class, 'destroyChannel'])->name('notifications.channels.destroy');
-    Route::post('notifications/channels/{channel}/test', [NotificationController::class, 'testChannel'])->name('notifications.channels.test');
-    Route::post('notifications/rules', [NotificationController::class, 'storeRule'])->name('notifications.rules.store');
-    Route::put('notifications/rules/{rule}', [NotificationController::class, 'updateRule'])->name('notifications.rules.update');
-    Route::delete('notifications/rules/{rule}', [NotificationController::class, 'destroyRule'])->name('notifications.rules.destroy');
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::get('incidents/{uuid}', [NotificationController::class, 'incident'])->name('incidents.show');
+
+        Route::get('profiles', [TransportProfileController::class, 'index'])->name('profiles.index');
+        Route::get('profiles/create', [TransportProfileController::class, 'create'])->name('profiles.create');
+        Route::post('profiles', [TransportProfileController::class, 'store'])->name('profiles.store');
+        Route::get('profiles/{profile}/edit', [TransportProfileController::class, 'edit'])->name('profiles.edit');
+        Route::put('profiles/{profile}', [TransportProfileController::class, 'update'])->name('profiles.update');
+        Route::delete('profiles/{profile}', [TransportProfileController::class, 'destroy'])->name('profiles.destroy');
+        Route::post('profiles/{profile}/test', [TransportProfileController::class, 'test'])->middleware('throttle:notification-test')->name('profiles.test');
+
+        Route::get('recipients', [RecipientController::class, 'index'])->name('recipients.index');
+        Route::post('recipients', [RecipientController::class, 'storeRecipient'])->name('recipients.store');
+        Route::put('recipients/{recipient}', [RecipientController::class, 'updateRecipient'])->name('recipients.update');
+        Route::delete('recipients/{recipient}', [RecipientController::class, 'destroyRecipient'])->name('recipients.destroy');
+        Route::post('groups', [RecipientController::class, 'storeGroup'])->name('groups.store');
+        Route::put('groups/{group}', [RecipientController::class, 'updateGroup'])->name('groups.update');
+        Route::delete('groups/{group}', [RecipientController::class, 'destroyGroup'])->name('groups.destroy');
+
+        Route::get('rules', [NotificationRuleController::class, 'index'])->name('rules.index');
+        Route::get('rules/create', [NotificationRuleController::class, 'create'])->name('rules.create');
+        Route::post('rules', [NotificationRuleController::class, 'store'])->name('rules.store');
+        Route::get('rules/{rule}/edit', [NotificationRuleController::class, 'edit'])->name('rules.edit');
+        Route::put('rules/{rule}', [NotificationRuleController::class, 'update'])->name('rules.update');
+        Route::delete('rules/{rule}', [NotificationRuleController::class, 'destroy'])->name('rules.destroy');
+
+        Route::get('templates', [NotificationTemplateController::class, 'index'])->name('templates.index');
+        Route::get('templates/edit', [NotificationTemplateController::class, 'edit'])->name('templates.edit');
+        Route::post('templates', [NotificationTemplateController::class, 'save'])->name('templates.save');
+        Route::post('templates/preview', [NotificationTemplateController::class, 'preview'])->name('templates.preview');
+        Route::post('templates/test', [NotificationTemplateController::class, 'test'])->middleware('throttle:notification-test')->name('templates.test');
+        Route::post('templates/{template}/reset', [NotificationTemplateController::class, 'reset'])->name('templates.reset');
+        Route::post('templates/{template}/activate', [NotificationTemplateController::class, 'activate'])->name('templates.activate');
+        Route::post('templates/{template}/duplicate', [NotificationTemplateController::class, 'duplicate'])->name('templates.duplicate');
+        Route::post('templates/{template}/versions/{version}/restore', [NotificationTemplateController::class, 'restore'])->name('templates.restore');
+        Route::delete('templates/{template}', [NotificationTemplateController::class, 'destroy'])->name('templates.destroy');
+
+        Route::get('reports', [ReportScheduleController::class, 'index'])->name('reports.index');
+        Route::get('reports/create', [ReportScheduleController::class, 'create'])->name('reports.create');
+        Route::post('reports', [ReportScheduleController::class, 'store'])->name('reports.store');
+        Route::get('reports/{schedule}/edit', [ReportScheduleController::class, 'edit'])->name('reports.edit');
+        Route::put('reports/{schedule}', [ReportScheduleController::class, 'update'])->name('reports.update');
+        Route::delete('reports/{schedule}', [ReportScheduleController::class, 'destroy'])->name('reports.destroy');
+        Route::post('reports/{schedule}/generate', [ReportScheduleController::class, 'generate'])->middleware('throttle:notification-test')->name('reports.generate');
+        Route::get('report-runs/{run}', [ReportScheduleController::class, 'show'])->name('reports.runs.show');
+        Route::get('report-runs/{run}/{format}', [ReportScheduleController::class, 'download'])->whereIn('format', ['pdf', 'csv'])->name('reports.runs.download');
+
+        Route::get('deliveries', [DeliveryLogController::class, 'index'])->name('deliveries.index');
+        Route::get('deliveries/export', [DeliveryLogController::class, 'export'])->name('deliveries.export');
+        Route::get('deliveries/{delivery}', [DeliveryLogController::class, 'show'])->name('deliveries.show');
+        Route::get('deliveries/{delivery}/body', [DeliveryLogController::class, 'body'])->name('deliveries.body');
+        Route::post('deliveries/{delivery}/resend', [DeliveryLogController::class, 'resend'])->name('deliveries.resend');
+    });
+    Route::post('customers/{customer}/logo', [BrandingController::class, 'customerLogo'])->name('customers.logo');
+    Route::post('settings/logo', [BrandingController::class, 'appLogo'])->name('settings.logo');
 
     Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');

@@ -26,4 +26,5 @@ return [
     'supported' => 'Supported',
     'open' => 'Open',
     'closed' => 'Closed',
+    'resolved' => 'Resolved',
 ];

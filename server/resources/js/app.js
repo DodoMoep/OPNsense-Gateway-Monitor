@@ -179,3 +179,66 @@ const refresh = document.querySelector('meta[name="ogm-refresh"]');
 if (refresh) {
     setTimeout(() => window.location.reload(), Number(refresh.content) * 1000);
 }
+
+// ---------------------------------------------------------------- notification profiles: method specific fields
+function toggleMethodFields() {
+    const select = document.querySelector('[data-method-select]');
+    if (!select) return;
+    document.querySelectorAll('[data-for-method]').forEach((element) => {
+        element.classList.toggle('d-none', !element.dataset.forMethod.split(' ').includes(select.value));
+    });
+}
+document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-method-select]')) toggleMethodFields();
+});
+toggleMethodFields();
+
+// ---------------------------------------------------------------- template editor: live preview (sandboxed iframe)
+const templateForm = document.querySelector('form[data-template-preview]');
+if (templateForm) {
+    const frame = document.querySelector('#template-preview-frame');
+    const subject = document.querySelector('#template-preview-subject');
+    const text = document.querySelector('#template-preview-text');
+    const errors = document.querySelector('#template-preview-errors');
+    let timer = null;
+    const update = async () => {
+        const data = new FormData(templateForm);
+        data.delete('_method');
+        try {
+            const response = await fetch(templateForm.dataset.templatePreview, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json' },
+                body: data,
+            });
+            const json = await response.json();
+            if (!response.ok) {
+                errors.textContent = json.error || json.message || response.statusText;
+                errors.classList.remove('d-none');
+                return;
+            }
+            errors.classList.toggle('d-none', json.unknown.length === 0);
+            errors.textContent = json.unknown.length ? `Unknown placeholders: ${json.unknown.join(', ')}` : '';
+            subject.textContent = json.subject;
+            text.textContent = json.text;
+            frame.srcdoc = json.html;
+        } catch (e) {
+            errors.textContent = String(e);
+            errors.classList.remove('d-none');
+        }
+    };
+    templateForm.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(update, 600);
+    });
+    update();
+}
+
+// Template test: send the current editor content (draft) with the test form.
+document.querySelectorAll('form[data-copy-template]').forEach((form) => {
+    form.addEventListener('submit', () => {
+        ['subject', 'body_html', 'body_text'].forEach((name) => {
+            const source = document.querySelector(`#template-form [name="${name}"]`);
+            if (source && form.elements[name]) form.elements[name].value = source.value;
+        });
+    });
+});

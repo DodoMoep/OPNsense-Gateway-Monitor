@@ -82,6 +82,17 @@ return [
         'image' => env('OGM_COLLECTOR_IMAGE', 'ghcr.io/dodomoep/opnsense-gateway-monitor-collector'),
     ],
 
+    // Collector problem thresholds (notifications).
+    'collector_alerts' => [
+        'buffer_warn_pct' => 80,
+        'buffer_full_pct' => 98,
+        'disk_low_bytes' => 1024 * 1024 * 1024,
+        'sync_stuck_minutes' => 30,
+        'config_lag_minutes' => 15,
+        // Collectors older than this version are reported as outdated (empty = protocol check only).
+        'minimum_version' => env('OGM_COLLECTOR_MINIMUM_VERSION', ''),
+    ],
+
     'security' => [
         // Destinations that are never allowed for firewall/webhook targets (SSRF protection).
         'blocked_cidrs' => [
@@ -104,7 +115,37 @@ return [
     'notifications' => [
         'default_min_duration_seconds' => 60,
         'default_repeat_seconds' => 0,
-        'max_attempts' => 5,
+        // Send attempts per delivery and pauses between them (exponential backoff, seconds).
+        'max_attempts' => (int) env('OGM_NOTIFY_MAX_ATTEMPTS', 6),
+        'backoff_seconds' => [30, 120, 600, 1800, 3600],
+        // Events of the same customer/firewall within this window form one message (seconds).
+        'correlation_window_seconds' => (int) env('OGM_NOTIFY_CORRELATION_SECONDS', 30),
+        // Offline review: wait for quiet period without late events and an empty collector backlog.
+        'offline_review_quiet_seconds' => 300,
+        'offline_review_max_wait_seconds' => 1800,
+        // Full message bodies in the delivery log (off by default) and retention.
+        'store_bodies' => (bool) env('OGM_NOTIFY_STORE_BODIES', false),
+        'body_retention_days' => 30,
+        'delivery_retention_days' => 365,
+        // Default per-profile send rate (messages per minute) and test sends per user and hour.
+        'rate_limit_per_minute' => 60,
+        'test_limit_per_hour' => 20,
+        // SMTP/webhook targets in private networks: global profiles (internal relays) / customer profiles.
+        'global_allow_private' => (bool) env('OGM_NOTIFY_GLOBAL_ALLOW_PRIVATE', true),
+        'customer_allow_private' => (bool) env('OGM_NOTIFY_CUSTOMER_ALLOW_PRIVATE', false),
+        'smtp_timeout_seconds' => 20,
+        'graph' => [
+            'authority' => env('OGM_GRAPH_AUTHORITY', 'https://login.microsoftonline.com'),
+            'endpoint' => env('OGM_GRAPH_ENDPOINT', 'https://graph.microsoft.com/v1.0'),
+            // Graph sendMail accepts inline attachments up to ~3 MB per request.
+            'max_inline_bytes' => 3 * 1024 * 1024,
+            'timeout_seconds' => 30,
+        ],
+    ],
+
+    'reports' => [
+        'file_retention_days' => 7,
+        'max_rows' => 5000,
     ],
 
     'statistics' => [

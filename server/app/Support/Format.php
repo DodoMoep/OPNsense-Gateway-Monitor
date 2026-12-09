@@ -75,8 +75,9 @@ final class Format
     public static function stateClass(?string $state): string
     {
         return match ($state) {
-            'online', 'reachable', 'ok', 'supported', 'active', 'sent', 'closed', 'completed' => 'success',
-            'degraded', 'high_latency', 'packet_loss', 'failover_active', 'synchronizing', 'api_error', 'warning', 'partial', 'pending' => 'warning',
+            'online', 'reachable', 'ok', 'supported', 'active', 'sent', 'closed', 'completed', 'accepted', 'resolved', 'generated' => 'success',
+            'degraded', 'high_latency', 'packet_loss', 'failover_active', 'synchronizing', 'api_error', 'warning', 'partial', 'pending', 'delivery_unknown' => 'warning',
+            'queued', 'sending', 'retry_scheduled', 'generating' => 'info',
             'down', 'unreachable', 'offline', 'unavailable', 'critical', 'failed', 'revoked', 'open' => 'danger',
             'disabled', 'monitoring_disabled', 'suppressed', 'cancelled' => 'secondary',
             default => 'dark',

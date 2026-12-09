@@ -24,7 +24,7 @@
         ['statistics.index', 'chart-line', __('Statistics'), 'monitoring.view'],
         ['collectors.index', 'satellite-dish', __('Collectors'), 'monitoring.view'],
         ['warnings.index', 'triangle-exclamation', __('Configuration warnings'), 'monitoring.view'],
-        ['notifications.index', 'bell', __('Notifications'), 'monitoring.view'],
+        ['notifications.index', 'bell', __('Notifications'), 'notifications.view'],
         ['maintenance.index', 'screwdriver-wrench', __('Maintenance windows'), 'monitoring.view'],
         ['users.index', 'users', __('Users'), 'users.manage'],
         ['settings.index', 'gear', __('Settings'), 'settings.manage'],

@@ -22,6 +22,9 @@ class Customer extends Model
 
     protected $casts = ['notifications_enabled' => 'boolean'];
 
+    /** Logo for e-mails/reports (base64); served via BrandingController by logo_key. */
+    protected $hidden = ['logo_data'];
+
     public static function tenantColumns(): array
     {
         return ['customer' => 'id'];

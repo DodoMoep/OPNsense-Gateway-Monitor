@@ -11,4 +11,12 @@ return [
     'ogm_state_failover_correlation_seconds' => 'Failover correlation window (s)',
     'ogm_statistics_sla_exclude_maintenance' => 'Exclude maintenance windows from SLA',
     'ogm_logs_initial_lookback_days' => 'Initial log import (days)',
+    'ogm_notifications_correlation_window_seconds' => 'Notifications: correlation window (s)',
+    'ogm_notifications_offline_review_quiet_seconds' => 'Offline review: quiet period (s)',
+    'ogm_notifications_offline_review_max_wait_seconds' => 'Offline review: maximum wait for synchronization (s)',
+    'ogm_notifications_store_bodies' => 'Store message content in the delivery log',
+    'ogm_notifications_body_retention_days' => 'Message content retention (days)',
+    'ogm_notifications_delivery_retention_days' => 'Delivery log retention (days)',
+    'ogm_notifications_max_attempts' => 'Notifications: maximum attempts',
+    'ogm_reports_file_retention_days' => 'Report file retention (days)',
 ];

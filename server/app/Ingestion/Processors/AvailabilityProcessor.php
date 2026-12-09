@@ -83,7 +83,7 @@ class AvailabilityProcessor
         $changes = ['last_attempt_at' => $at];
         if ($state === 'reachable') {
             $changes += ['last_success_at' => $at, 'consecutive_failures' => 0, 'reachability' => 'reachable', 'last_error' => null, 'last_error_class' => null];
-            if ($previous === 'unreachable') {
+            if ($previous === 'unreachable' || $previous === 'api_error') {
                 $this->events->record(
                     Event::FIREWALL_RECOVERED, $at, 'info', 'confirmed',
                     "{$firewall->name} reachable again",
@@ -96,6 +96,16 @@ class AvailabilityProcessor
             $changes += ['consecutive_failures' => $failures, 'last_error_class' => $errorClass, 'last_error' => $error];
             if ($state === 'api_error') {
                 $changes['reachability'] = 'api_error';
+                if ($previous !== 'api_error' && in_array($errorClass, [ErrorClass::AUTH, ErrorClass::FORBIDDEN], true)) {
+                    $this->events->record(
+                        Event::FIREWALL_API_ERROR, $at, 'critical', 'confirmed',
+                        $errorClass === ErrorClass::AUTH
+                            ? "{$firewall->name}: API authentication failed"
+                            : "{$firewall->name}: API key lacks required permissions",
+                        "fw:{$firewall->id}:api:{$errorClass}:{$at->getTimestamp()}",
+                        firewall: $firewall, details: ['error_class' => $errorClass, 'source' => $source, 'error' => $error],
+                    );
+                }
             } elseif ($failures >= (int) config('ogm.state.firewall_unreachable_after_failures') && $previous !== 'unreachable') {
                 $changes['reachability'] = 'unreachable';
                 $since = FirewallAvailability::query()->where('firewall_id', $firewall->id)->where('state', 'unreachable')

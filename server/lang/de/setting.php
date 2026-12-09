@@ -11,4 +11,12 @@ return [
     'ogm_state_failover_correlation_seconds' => 'Korrelationsfenster Failover (s)',
     'ogm_statistics_sla_exclude_maintenance' => 'Wartungsfenster aus SLA ausnehmen',
     'ogm_logs_initial_lookback_days' => 'Initialer Lognachimport (Tage)',
+    'ogm_notifications_correlation_window_seconds' => 'Benachrichtigungen: Korrelationsfenster (s)',
+    'ogm_notifications_offline_review_quiet_seconds' => 'Offline-Rückblick: Wartezeit ohne neue Daten (s)',
+    'ogm_notifications_offline_review_max_wait_seconds' => 'Offline-Rückblick: maximale Wartezeit auf Synchronisierung (s)',
+    'ogm_notifications_store_bodies' => 'Nachrichteninhalte im Versandprotokoll speichern',
+    'ogm_notifications_body_retention_days' => 'Aufbewahrung Nachrichteninhalte (Tage)',
+    'ogm_notifications_delivery_retention_days' => 'Aufbewahrung Versandprotokoll (Tage)',
+    'ogm_notifications_max_attempts' => 'Benachrichtigungen: maximale Versuche',
+    'ogm_reports_file_retention_days' => 'Aufbewahrung Berichtsdateien (Tage)',
 ];

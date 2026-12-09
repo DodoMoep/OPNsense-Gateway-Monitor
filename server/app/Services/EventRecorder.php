@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Creates events idempotently (dedup_key) and hands them to the notification pipeline.
@@ -50,7 +51,7 @@ class EventRecorder
 
         $customerId = $firewall->customer_id ?? $collector?->customer_id;
         $siteId = $firewall->site_id ?? $collector?->site_id;
-        if ($customerId === null) {
+        if ($customerId === null && ! in_array($type, Event::SYSTEM_TYPES, true)) {
             return null;
         }
 
@@ -88,5 +89,21 @@ class EventRecorder
         ProcessEventNotifications::dispatch($event->id)->afterCommit();
 
         return $event;
+    }
+
+    /**
+     * System event without customer (failed jobs/tasks, notification problems).
+     * Deduplicated per key; only global rules and unrestricted users see it.
+     *
+     * @param  array<string,mixed>  $details
+     */
+    public function system(string $type, string $summary, string $dedupKey, array $details = [], string $severity = 'warning'): ?Event
+    {
+        try {
+            return $this->record($type, CarbonImmutable::now('UTC'), $severity, 'confirmed', $summary, 'sys:'.$dedupKey, details: $details);
+        } catch (Throwable) {
+            // Database unavailable: nothing more we can do here; the failure is logged by the caller.
+            return null;
+        }
     }
 }

@@ -33,7 +33,7 @@ LABEL org.opencontainers.image.title="opnsense-gateway-monitor-server" \
       org.opencontainers.image.created="${BUILD_DATE}"
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_mysql intl pcntl bcmath opcache redis zip \
+RUN install-php-extensions pdo_mysql intl pcntl bcmath opcache redis zip gd \
     && rm /usr/local/bin/install-php-extensions \
     && apk add --no-cache tini tzdata \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

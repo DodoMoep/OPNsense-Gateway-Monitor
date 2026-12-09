@@ -17,6 +17,19 @@
             </dl>
             @if($customer->description)<p class="mt-2 mb-0 small">{{ $customer->description }}</p>@endif
         </x-card>
+        <x-card :title="__('Logo for notifications and reports')" icon="image">
+            @if($customer->logo_key)<img src="{{ url('/branding/logo/'.$customer->logo_key) }}" alt="{{ $customer->name }}" style="max-height: 48px" class="mb-2 d-block">@endif
+            @can('customers.manage')
+                <form method="POST" action="{{ route('customers.logo', $customer) }}" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap">
+                    @csrf
+                    <input type="file" name="logo" accept="image/png,image/jpeg" class="form-control form-control-sm" style="max-width: 16rem">
+                    <button class="btn btn-sm btn-primary">{{ __('Upload') }}</button>
+                    @if($customer->logo_key)<button class="btn btn-sm btn-outline-danger" name="remove" value="1">{{ __('Remove') }}</button>@endif
+                </form>
+                @error('logo')<div class="text-danger small">{{ $message }}</div>@enderror
+                <div class="form-text">{{ __('PNG or JPEG, max. 512 KB.') }}</div>
+            @endcan
+        </x-card>
     </div>
     <div class="col-lg-8">
         <x-card :title="__('Sites')" icon="location-dot" :flush="true">

@@ -4,13 +4,16 @@ namespace App\Providers;
 
 use App\Http\Controllers\Web\SystemController;
 use App\Ingestion\GatewayResolver;
+use App\Models\Event;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\EventRecorder;
 use App\Support\Roles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -57,5 +60,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('collector', fn (Request $request) => Limit::perMinute(600)->by($request->bearerToken() ? hash('sha256', $request->bearerToken()) : $request->ip()));
         RateLimiter::for('collector-register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+        RateLimiter::for('notification-test', fn (Request $request) => Limit::perHour((int) config('ogm.notifications.test_limit_per_hour', 20))->by('u'.($request->user()?->id ?: $request->ip())));
+
+        // Failed background jobs become system events (global rules can notify about them).
+        Queue::failing(function (JobFailed $event) {
+            $name = $event->job->resolveName();
+            app(EventRecorder::class)->system(
+                Event::SYSTEM_JOB_FAILED,
+                'Background job failed: '.class_basename($name).': '.mb_substr($event->exception->getMessage(), 0, 200),
+                'job:'.$name.':'.now()->format('YmdH'),
+                ['job' => $name, 'queue' => $event->job->getQueue(), 'error' => mb_substr($event->exception->getMessage(), 0, 500)],
+            );
+        });
     }
 }

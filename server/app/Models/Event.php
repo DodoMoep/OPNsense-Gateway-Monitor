@@ -44,19 +44,46 @@ class Event extends Model
 
     public const DATA_GAP = 'data_gap';
 
+    public const GATEWAY_MONITORING_DISABLED = 'gateway_monitoring_disabled';
+
+    /** API reachable but unusable: authentication, missing permissions, server errors. */
+    public const FIREWALL_API_ERROR = 'firewall_api_error';
+
+    public const COLLECTOR_SYNC_PROBLEM = 'collector_sync_problem';
+
+    public const COLLECTOR_BUFFER = 'collector_buffer';
+
+    public const COLLECTOR_DISK_LOW = 'collector_disk_low';
+
+    public const COLLECTOR_OUTDATED = 'collector_outdated';
+
+    public const COLLECTOR_CONFIG_ERROR = 'collector_config_error';
+
+    /** System events have no customer; only global rules and unrestricted users see them. */
+    public const SYSTEM_JOB_FAILED = 'system_job_failed';
+
+    public const SYSTEM_TASK_FAILED = 'system_task_failed';
+
+    public const NOTIFICATION_DELIVERY_FAILED = 'notification_delivery_failed';
+
     public const TYPES = [
         self::GATEWAY_DOWN, self::GATEWAY_RECOVERED, self::GATEWAY_DEGRADED,
-        self::GATEWAY_HIGH_LATENCY, self::GATEWAY_PACKET_LOSS, self::DEFAULT_ROUTE_CHANGED,
-        self::FAILOVER, self::FAILBACK, self::ALL_GATEWAYS_DOWN, self::FIREWALL_UNREACHABLE,
-        self::FIREWALL_RECOVERED, self::COLLECTOR_OFFLINE, self::COLLECTOR_ONLINE,
-        self::COLLECTOR_SYNCHRONIZING, self::CONFIGURATION_CHANGED,
-        self::CONFIGURATION_WARNING, self::DATA_GAP,
+        self::GATEWAY_HIGH_LATENCY, self::GATEWAY_PACKET_LOSS, self::GATEWAY_MONITORING_DISABLED,
+        self::DEFAULT_ROUTE_CHANGED, self::FAILOVER, self::FAILBACK, self::ALL_GATEWAYS_DOWN,
+        self::FIREWALL_UNREACHABLE, self::FIREWALL_RECOVERED, self::FIREWALL_API_ERROR,
+        self::COLLECTOR_OFFLINE, self::COLLECTOR_ONLINE, self::COLLECTOR_SYNCHRONIZING,
+        self::COLLECTOR_SYNC_PROBLEM, self::COLLECTOR_BUFFER, self::COLLECTOR_DISK_LOW,
+        self::COLLECTOR_OUTDATED, self::COLLECTOR_CONFIG_ERROR,
+        self::CONFIGURATION_CHANGED, self::CONFIGURATION_WARNING, self::DATA_GAP,
+        self::SYSTEM_JOB_FAILED, self::SYSTEM_TASK_FAILED, self::NOTIFICATION_DELIVERY_FAILED,
     ];
+
+    public const SYSTEM_TYPES = [self::SYSTEM_JOB_FAILED, self::SYSTEM_TASK_FAILED, self::NOTIFICATION_DELIVERY_FAILED];
 
     /** Recovery type => problem type it resolves. */
     public const RECOVERIES = [
         self::GATEWAY_RECOVERED => [self::GATEWAY_DOWN, self::GATEWAY_PACKET_LOSS, self::GATEWAY_HIGH_LATENCY, self::GATEWAY_DEGRADED],
-        self::FIREWALL_RECOVERED => [self::FIREWALL_UNREACHABLE],
+        self::FIREWALL_RECOVERED => [self::FIREWALL_UNREACHABLE, self::FIREWALL_API_ERROR],
         self::COLLECTOR_ONLINE => [self::COLLECTOR_OFFLINE],
         self::FAILBACK => [self::FAILOVER],
     ];

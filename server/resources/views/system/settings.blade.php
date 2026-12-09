@@ -26,4 +26,23 @@
         </div>
     </div>
 </form>
+<div class="row g-3">
+    <div class="col-xl-6">
+        <x-card :title="__('Branding of notifications and reports')" icon="image">
+            <form method="POST" action="{{ route('settings.logo') }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                @csrf
+                <div class="col-md-8"><label class="form-label">{{ __('Application logo (PNG/JPEG, max. 512 KB)') }}</label><input type="file" name="logo" accept="image/png,image/jpeg" class="form-control form-control-sm"></div>
+                <div class="col-md-4 d-flex gap-2"><button class="btn btn-sm btn-primary">{{ __('Upload') }}</button>
+                    @if(\App\Models\Setting::read('ogm.branding.app_logo_key'))<button class="btn btn-sm btn-outline-danger" name="remove" value="1">{{ __('Remove') }}</button>@endif</div>
+                @error('logo')<div class="col-12 text-danger small">{{ $message }}</div>@enderror
+            </form>
+            @if(\App\Models\Setting::read('ogm.branding.app_logo_key'))<img src="{{ url('/branding/logo/app-'.\App\Models\Setting::read('ogm.branding.app_logo_key')) }}" alt="logo" style="max-height: 40px" class="mb-3">@endif
+            <form method="POST" action="{{ route('settings.logo') }}" class="row g-2">
+                @csrf
+                <div class="col-12"><label class="form-label">{{ __('Footer of notification e-mails') }}</label><textarea name="footer" class="form-control form-control-sm" rows="2" maxlength="500">{{ \App\Models\Setting::read('ogm.notifications.footer') }}</textarea></div>
+                <div class="col-12"><button class="btn btn-sm btn-primary">{{ __('Save') }}</button></div>
+            </form>
+        </x-card>
+    </div>
+</div>
 @endsection

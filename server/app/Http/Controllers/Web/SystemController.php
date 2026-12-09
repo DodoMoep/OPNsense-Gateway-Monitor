@@ -22,6 +22,14 @@ class SystemController extends WebController
         'ogm.state.failover_correlation_seconds' => ['integer', 'min:10', 'max:3600'],
         'ogm.statistics.sla_exclude_maintenance' => ['boolean'],
         'ogm.logs.initial_lookback_days' => ['integer', 'min:1', 'max:365'],
+        'ogm.notifications.correlation_window_seconds' => ['integer', 'min:0', 'max:3600'],
+        'ogm.notifications.offline_review_quiet_seconds' => ['integer', 'min:60', 'max:7200'],
+        'ogm.notifications.offline_review_max_wait_seconds' => ['integer', 'min:300', 'max:86400'],
+        'ogm.notifications.store_bodies' => ['boolean'],
+        'ogm.notifications.body_retention_days' => ['integer', 'min:1', 'max:3650'],
+        'ogm.notifications.delivery_retention_days' => ['integer', 'min:7', 'max:3650'],
+        'ogm.notifications.max_attempts' => ['integer', 'min:1', 'max:20'],
+        'ogm.reports.file_retention_days' => ['integer', 'min:1', 'max:365'],
     ];
 
     public function settings(Request $request): View

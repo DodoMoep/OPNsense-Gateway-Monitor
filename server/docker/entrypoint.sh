@@ -37,7 +37,7 @@ case "${1:-app}" in
         ;;
     worker)
         cache_config
-        exec php artisan queue:work --queue=polling,notifications,default --sleep=1 --tries=3 --max-time=3600 --timeout=900 --no-interaction
+        exec php artisan queue:work --queue=polling,notifications,default,reports --sleep=1 --tries=3 --max-time=3600 --timeout=900 --no-interaction
         ;;
     scheduler)
         cache_config

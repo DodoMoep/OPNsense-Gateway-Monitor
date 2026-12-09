@@ -2,18 +2,18 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Notifications\NotificationPlanner;
+use App\Services\Notifications\NotificationScheduler;
 use Illuminate\Console\Command;
 
 class NotificationsCommand extends Command
 {
     protected $signature = 'ogm:notifications';
 
-    protected $description = 'Repeat, escalate and summarize notifications';
+    protected $description = 'Incident updates, repetitions, escalations, all-clear messages, offline reviews, due reports and delivery recovery';
 
-    public function handle(NotificationPlanner $planner): int
+    public function handle(NotificationScheduler $scheduler): int
     {
-        $this->line(json_encode($planner->tick()));
+        $this->line((string) json_encode($scheduler->tick()));
 
         return self::SUCCESS;
     }

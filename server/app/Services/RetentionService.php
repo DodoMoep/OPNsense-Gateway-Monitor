@@ -2,9 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\NotificationDelivery;
+use App\Models\ReportRun;
 use App\Models\SystemRun;
+use App\Services\Notifications\NotificationSettings;
+use App\Services\Reports\ReportPresenter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Retention (brief section 22). Raw data is only deleted for periods that were aggregated
@@ -42,7 +47,11 @@ class RetentionService
         $result['collector_heartbeats'] = $this->purge('collector_heartbeats', 'received_at', $now->subDays((int) $cfg['heartbeats_days']));
         $result['monitoring_runs'] = $this->purge('monitoring_runs', 'received_at', $now->subDays((int) $cfg['monitoring_runs_days']));
         $result['ingested_records'] = $this->purge('ingested_records', 'received_at', $now->subDays(max(35, (int) config('ogm.collector.buffer_days') + 5)));
-        $result['notification_deliveries'] = $this->purge('notification_deliveries', 'scheduled_for', $now->subDays(180));
+        $result['notification_deliveries'] = $this->purge('notification_deliveries', 'scheduled_for', $now->subDays(NotificationSettings::int('delivery_retention_days', 365)));
+        $result['notification_bodies'] = NotificationDelivery::query()->whereNotNull('body_expires_at')->where('body_expires_at', '<', $now)
+            ->update(['body_html' => null, 'body_text' => null, 'body_expires_at' => null]);
+        $result['notification_incidents'] = $this->purge('notification_incidents', 'opened_at', $now->subDays(NotificationSettings::int('delivery_retention_days', 365)));
+        $result['report_files'] = $this->purgeReportFiles($now);
         $result['collector_batches'] = $this->purge('collector_batches', 'received_at', $now->subDays(90));
 
         $run->update(['status' => 'completed', 'finished_at' => now(), 'result' => $result]);
@@ -63,6 +72,24 @@ class RetentionService
         } while ($ids->count() === $batch);
 
         return $deleted;
+    }
+
+    /**
+     * Temporary report files (PDF/CSV) are removed after their retention period.
+     */
+    private function purgeReportFiles(CarbonImmutable $now): int
+    {
+        $removed = 0;
+        foreach (ReportRun::query()->whereNotNull('files')->where('files_expire_at', '<', $now)->limit(500)->get() as $run) {
+            foreach ($run->files ?? [] as $file) {
+                Storage::disk(ReportPresenter::DISK)->delete($file['path']);
+                $removed++;
+            }
+            Storage::disk(ReportPresenter::DISK)->deleteDirectory('reports/'.$run->id);
+            $run->forceFill(['files' => null])->save();
+        }
+
+        return $removed;
     }
 
     /**

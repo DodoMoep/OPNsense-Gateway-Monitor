@@ -96,6 +96,7 @@ class ConfigProcessor
             $config = $this->normalizeGateway($row);
             $gateway ??= new Gateway(['firewall_id' => $firewall->id, 'name' => $row['name'], 'state' => 'unknown']);
             $isDynamic = (bool) ($row['dynamic'] ?? false) || ($config['gateway'] === '' || $config['gateway'] === 'dynamic');
+            $monitoringWasOn = $gateway->exists && ! $gateway->monitoring_disabled;
             $gateway->forceFill([
                 'uuid' => $uuid ?? $gateway->uuid,
                 'name' => $config['name'],
@@ -127,6 +128,14 @@ class ConfigProcessor
             }
             $gateway->save();
             $seen[] = $gateway->id;
+            if ($monitoringWasOn && $gateway->monitoring_disabled) {
+                $this->events->record(
+                    Event::GATEWAY_MONITORING_DISABLED, $at, 'warning', 'confirmed',
+                    "{$firewall->name}: monitoring disabled for gateway {$gateway->name}",
+                    "gw:{$gateway->id}:monitor_off:{$at->getTimestamp()}",
+                    firewall: $firewall, gateway: $gateway,
+                );
+            }
 
             $this->resolver->remember($gateway, 'name', $gateway->name, $at);
             if ($gateway->gateway_ip) {
