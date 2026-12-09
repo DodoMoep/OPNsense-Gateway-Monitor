@@ -1,0 +1,6 @@
+"Test","Method","Endpoint","HttpStatus","Message","File"
+"RoutingSettings","GET","/api/routing/settings/get","200","JSON received; inspect payload for API errors and expected fields.","RoutingSettings.json"
+"GatewaySearch","GET","/api/routing/settings/search_gateway","200","Rows: 3; total_rows: ","GatewaySearch.json"
+"GatewayDetails","GET","/api/routing/settings/get_gateway","200","JSON received; inspect payload for API errors and expected fields.","GatewayDetails.json"
+"GatewayGroupSearch","GET","/api/routing/group_settings/search","200","Rows: 5; total_rows: ","GatewayGroupSearch.json"
+"GatewayGroupDetails","GET","/api/routing/group_settings/get","200","Das Argument kann nicht verarbeitet werden, da der Wert des Arguments ""name"" ungültig ist. Ändern Sie den Wert des Arguments ""name"", und führen Sie den Vorgang erneut aus.","GatewayGroupDetails.error.txt"

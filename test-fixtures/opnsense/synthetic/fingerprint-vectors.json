@@ -1,0 +1,61 @@
+{
+  "_comment": "SYNTHETIC test vectors for the log fingerprint (ADR-0003); shared by PHP and Go tests.",
+  "cases": [
+    {
+      "firewall_id": 12,
+      "log_type": "gateways",
+      "occurrence": 1,
+      "row": {
+        "timestamp": "2026-12-09T07:57:30",
+        "facility": 20,
+        "severity": "Notice",
+        "process_name": "dpinger",
+        "pid": "65209",
+        "line": " ALERT: WAN1_DHCP (Addr: 8.8.8.8 Alarm: loss -> none RTT: 2.9 ms RTTd: 1.5 ms Loss: 10.0 %)"
+      },
+      "expected": "20c946eeb1f9b9bb3f721b6c08fd84adebfe7a46e196e92b5ea99224ab502f3a"
+    },
+    {
+      "firewall_id": 12,
+      "log_type": "gateways",
+      "occurrence": 2,
+      "row": {
+        "timestamp": "2026-12-09T07:57:30",
+        "facility": 20,
+        "severity": "Notice",
+        "process_name": "dpinger",
+        "pid": "65209",
+        "line": " ALERT: WAN1_DHCP (Addr: 8.8.8.8 Alarm: loss -> none RTT: 2.9 ms RTTd: 1.5 ms Loss: 10.0 %)"
+      },
+      "expected": "6123d2a1022183b06352fbb7efd6cf296645dffaa7e11b2cf390c798997c4ca1"
+    },
+    {
+      "firewall_id": 3,
+      "log_type": "system",
+      "occurrence": 1,
+      "row": {
+        "timestamp": "2026-12-09T06:06:44",
+        "facility": 1,
+        "severity": "Notice",
+        "process_name": "opnsense",
+        "pid": "31719",
+        "line": " /usr/local/etc/rc.routing_configure: ROUTING: setting inet default route to 192.168.99.1"
+      },
+      "expected": "20043d1975837d6ef91f2c42350a7da664c37a04d1fc2ccd3d5229020bf82b7c"
+    },
+    {
+      "firewall_id": 3,
+      "log_type": "system",
+      "occurrence": 1,
+      "row": {
+        "timestamp": "2026-12-09T06:06:44",
+        "facility": "",
+        "severity": "Notice",
+        "process_name": "äöü ✓",
+        "pid": "",
+        "line": "unicode Ünïcödé line"
+      },
+      "expected": "0c745d064e0e551005e8594afbb4ea770d7ba630a10e7c9ef48eb3449e7e02de"
+    }
+  ]
+}
