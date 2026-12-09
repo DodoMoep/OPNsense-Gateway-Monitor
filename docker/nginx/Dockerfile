@@ -21,6 +21,7 @@ LABEL org.opencontainers.image.title="opnsense-gateway-monitor-nginx" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}"
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=0755 docker/nginx/40-ogm-real-ip.sh /docker-entrypoint.d/40-ogm-real-ip.sh
 COPY server/public/robots.txt /var/www/html/public/robots.txt
 COPY --from=assets /app/public/build /var/www/html/public/build
 EXPOSE 8080

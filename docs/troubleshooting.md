@@ -4,7 +4,7 @@
 |---|---|
 | `app` wird nicht healthy | `docker compose logs app` – fehlt `APP_KEY`? DB/Redis-Passwort falsch? `docker compose exec app php artisan ogm:health --ready` |
 | Login-Seite lädt ohne CSS | nginx- und server-Image müssen dieselbe `OGM_VERSION` haben |
-| Weiterleitungen auf `http://` hinter Proxy | `TRUSTED_PROXIES` enthält Proxy/Compose-Netz nicht; `APP_URL` mit `https://` |
+| Weiterleitungen auf `http://` hinter Proxy, Audit-Log zeigt Proxy-IP | `TRUSTED_PROXIES` enthält nicht die Adresse, mit der der Proxy beim `nginx`-Container ankommt (Log von `nginx` prüfen), oder `nginx` wurde danach nicht neu erstellt; `APP_URL` mit `https://` |
 | Firewall „Nicht erreichbar“ | *Firewall → API-Diagnose*: `network_error` (Route/VPN/Firewall-Regel), `timeout`, `tls_error` (CA hinterlegen) |
 | Capability `forbidden` | fehlendes OPNsense-Privileg ([opnsense-api.md](opnsense-api.md)) |
 | Capability `auth_error` | Key/Secret falsch oder Benutzer deaktiviert |

@@ -8,6 +8,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Dockhand deployment guide (`docs/dockhand.md`).
+- Nginx Proxy Manager on a separate host documented in `docs/reverse-proxy.md`.
+
+### Security
+- Proxy headers are evaluated in the nginx container only, and only from addresses in
+  `TRUSTED_PROXIES` (real-IP module). Previously Laravel trusted `X-Forwarded-*` from any client that
+  reached the published port, because it only saw the nginx container as peer.
+  **Upgrade note:** set `TRUSTED_PROXIES` to the reverse proxy address as seen by nginx (e.g. the LAN IP
+  of a Nginx Proxy Manager host), no longer the Docker network.
 
 ### Fixed
 - Server compose file: `.env` optional, secrets passed explicitly (works with Dockhand secret variables).

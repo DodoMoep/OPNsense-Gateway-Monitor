@@ -29,6 +29,10 @@ health=$(curl -fsS http://localhost:8080/api/v1/health)
 grep -q '"ok"' <<<"$health"
 asset=$(grep -o "/build/assets/app-[^\"]*[.]css" <<<"$login_page" | head -n1 || true)
 test -n "$asset" && curl -fsS -o /dev/null "http://localhost:8080${asset}"
+# Spoofed proxy headers from an untrusted source must not change scheme or host.
+spoofed=$(curl -fsS -H 'X-Forwarded-Proto: https' -H 'X-Forwarded-Host: evil.example' -H 'X-Forwarded-For: 203.0.113.9' http://localhost:8080/login)
+if grep -qE 'evil[.]example|https://localhost' <<<"$spoofed"; then echo "spoofed X-Forwarded-* headers were trusted" >&2; exit 1; fi
+grep -q 'http://localhost:8080/build/' <<<"$spoofed"
 docker compose exec -T app php artisan tinker --execute='App\Models\Customer::create(["name"=>"E2E","customer_number"=>"E2E-1","status"=>"active","timezone"=>"Europe/Berlin"]);'
 
 ../../scripts/backup-server.sh ./backups/e2e

@@ -18,6 +18,8 @@ x-app: &app
     DB_PASSWORD: ${DB_PASSWORD:-}
     REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    # Proxy headers are evaluated by nginx only; PHP gets the resolved client IP and HTTPS flag.
+    TRUSTED_PROXIES: ""
     DB_CONNECTION: mariadb
     DB_HOST: mariadb
     REDIS_HOST: redis
@@ -81,6 +83,9 @@ services:
     restart: unless-stopped
     depends_on:
       app: { condition: service_healthy }
+    environment:
+      # IPs/CIDRs of the reverse proxy (e.g. LAN IP of the Nginx Proxy Manager host).
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     ports:
       - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:8080"
     networks: [backend, egress]

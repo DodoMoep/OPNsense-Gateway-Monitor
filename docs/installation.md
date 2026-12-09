@@ -23,7 +23,8 @@ curl -fL -o .env "$BASE/.env.example"
 1. `.env` bearbeiten:
    * `OGM_VERSION` auf eine feste Version setzen (z. B. `1.0.0`) – `latest` nur für Tests
    * `APP_URL` (öffentliche URL), `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `REDIS_PASSWORD` (lange Zufallswerte, z. B. `openssl rand -base64 32`)
-   * `TRUSTED_PROXIES`: Compose-Netz und Adresse des externen Reverse Proxys
+   * `TRUSTED_PROXIES`: Adresse des Reverse Proxys, wie der `nginx`-Container sie sieht (z. B. LAN-IP des
+     Proxy-Hosts), siehe [reverse-proxy.md](reverse-proxy.md#trusted_proxies)
    * SMTP-Werte für Benachrichtigungen und Passwort-Reset
 2. Application Key erzeugen und in `.env` als `APP_KEY` eintragen (**sicher aufbewahren** – ohne ihn sind API-Zugangsdaten nicht entschlüsselbar):
    ```bash

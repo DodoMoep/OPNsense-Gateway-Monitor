@@ -79,7 +79,7 @@ Unter Windows (PowerShell):
    | `APP_DEBUG` | `false` | nein |
    | `APP_LOCALE` | `de` | nein |
    | `APP_DISPLAY_TIMEZONE` | `Europe/Berlin` | nein |
-   | `TRUSTED_PROXIES` | `172.16.0.0/12` und ggf. IP des Reverse Proxys | nein |
+   | `TRUSTED_PROXIES` | LAN-IP des Reverse-Proxy-Hosts, z. B. `192.168.10.5` (siehe 1.4) | nein |
    | `SESSION_SECURE_COOKIE` | `true` (nur `false`, wenn ohne HTTPS getestet wird) | nein |
    | `HTTP_BIND` / `HTTP_PORT` | `0.0.0.0` / `8080` | nein |
    | `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` | jeweils `redis` | nein |
@@ -117,7 +117,33 @@ markiert, muss sie im Compose-File ebenfalls unter `environment:` des Ankers `x-
 
 Weitere Einrichtung: [first-steps.md](first-steps.md).
 
-### 1.4 Variante: externes Reverse-Proxy-Netz
+### 1.4 Reverse Proxy auf einem anderen Host (Nginx Proxy Manager)
+
+Das ist der Normalfall: Der Stack bleibt unverändert, `nginx` veröffentlicht Port `HTTP_PORT` (8080) auf
+dem Host der Zentrale, und der NPM auf dem anderen Host leitet dorthin weiter.
+
+1. Stack-Variablen der Zentrale:
+
+   | Variable | Wert |
+   |---|---|
+   | `TRUSTED_PROXIES` | LAN-IP des NPM-Hosts, z. B. `192.168.10.5` |
+   | `HTTP_BIND` | optional die LAN-IP des Zentral-Hosts, z. B. `192.168.10.20` |
+   | `APP_URL` | `https://monitor.example.com` |
+   | `SESSION_SECURE_COOKIE` | `true` |
+
+   Nach einer Änderung den Stack neu deployen. `nginx` liest `TRUSTED_PROXIES` nur beim Start.
+2. Im NPM einen Proxy Host anlegen: Scheme `http`, Forward Hostname/IP = Host der Zentrale,
+   Forward Port `8080`, SSL mit *Force SSL*. Unter *Advanced* `client_max_body_size 40m;` und
+   `proxy_read_timeout 300s;` eintragen. Die einzelnen Schritte stehen in
+   [reverse-proxy.md](reverse-proxy.md#nginx-proxy-manager-auf-einem-anderen-host).
+3. Prüfen: Nach der Anmeldung über die Domain zeigt das Audit-Log die echte Client-IP. Steht dort die
+   IP des NPM-Hosts oder eine Docker-Adresse (`172.x`), stimmt `TRUSTED_PROXIES` nicht. Die tatsächlich
+   ankommende Adresse steht im Log des Containers `ogm-nginx-1` (erste Spalte).
+
+Port 8080 sollte nur vom NPM-Host erreichbar sein (Host-Firewall, Kette `DOCKER-USER`, siehe
+[reverse-proxy.md](reverse-proxy.md#nginx-proxy-manager-auf-einem-anderen-host)).
+
+### 1.5 Variante: Reverse Proxy im selben Docker-Host
 
 Läuft der Reverse Proxy (Traefik, Caddy, Nginx Proxy Manager …) als Container auf demselben Host,
 kann `nginx` statt eines veröffentlichten Ports an dessen Netz angehängt werden. Im YAML-Editor
@@ -139,9 +165,9 @@ networks:
 ```
 
 Ziel im Reverse Proxy ist `http://ogm-nginx-1:8080`. In `TRUSTED_PROXIES` muss das Subnetz des
-Proxy-Netzes stehen. Details: [reverse-proxy.md](reverse-proxy.md).
+Proxy-Netzes stehen (`docker network inspect proxy`). Details: [reverse-proxy.md](reverse-proxy.md).
 
-### 1.5 Alternative: Git-Stack
+### 1.6 Alternative: Git-Stack
 
 Statt den Inhalt zu kopieren, kann Dockhand das Compose-File direkt aus dem Repository beziehen:
 
@@ -160,7 +186,7 @@ Hinweise:
   Compose-File selbst kann sich auf `main` aber ändern. Deshalb *Auto-sync* aus lassen und vor einem
   Sync die Änderungen in `deploy/server/compose.yaml` und das [CHANGELOG](../CHANGELOG.md) prüfen.
 * Die Proxy-Variante (zweites Compose-File `compose.proxy.yaml`) ist mit Git-Stacks nicht getestet.
-  Für 1.4 einen internen Stack verwenden.
+  Für 1.5 einen internen Stack verwenden.
 
 ## 2. Collector (je Standort)
 
@@ -253,7 +279,8 @@ beachten:
 | `app` startet neu, Log: `APP_KEY is not set` | `APP_KEY` fehlt oder ist bei Release 1.0.0 nur als Secret gesetzt (siehe nächste Zeile). |
 | Mit Release 1.0.0 kommen Secret-Variablen nicht im Container an bzw. Deploy meldet fehlende `.env` | Das Compose-File von 1.0.0 liest Werte nur aus `.env`. Das `compose.yaml` von `main` oder einem neueren Release verwenden (es reicht Secrets weiter und braucht keine `.env`), oder die Werte nicht als Secret markieren. |
 | `app` bleibt *starting* | Die ersten Migrationen dauern. Healthcheck-Startfrist 120 s abwarten, dann Logs von `app` und `mariadb` prüfen. |
-| Anmeldung schlägt fehl oder Seite lädt ohne CSS | `APP_URL` passt nicht zur aufgerufenen Adresse, oder `TRUSTED_PROXIES` enthält den Reverse Proxy nicht. Ohne HTTPS zusätzlich `SESSION_SECURE_COOKIE=false`. |
+| Anmeldung schlägt fehl (Seite lädt neu), Links zeigen auf `http://` | `TRUSTED_PROXIES` enthält nicht die Adresse, mit der der NPM ankommt (Log von `ogm-nginx-1`, erste Spalte), oder der Stack wurde danach nicht neu deployt. Ohne HTTPS zusätzlich `SESSION_SECURE_COOKIE=false`. |
+| Seite lädt ohne CSS | `APP_URL` passt nicht zur aufgerufenen Adresse. |
 | Volumes heißen anders als `ogm_…` | Stack wurde nicht `ogm` genannt. Backup-Skripte mit passendem Projektnamen ausführen oder Stack-Namen beibehalten. |
 | Port 8080 belegt | `HTTP_PORT` ändern. Dockhand selbst nutzt standardmäßig Port 3000. |
 | Collector meldet `registration failed` | Token abgelaufen (24 h) oder bereits verwendet. In der Zentrale neues Token erzeugen. |
