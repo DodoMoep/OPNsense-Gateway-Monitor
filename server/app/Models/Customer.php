@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\TenantScoped;
+use App\Models\User as UserModel;
+use Database\Factories\CustomerFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Customer extends Model
+{
+    /** @use HasFactory<CustomerFactory> */
+    use HasFactory, TenantScoped;
+
+    protected $fillable = [
+        'name', 'customer_number', 'description', 'contact_name', 'contact_email',
+        'contact_phone', 'status', 'timezone', 'notifications_enabled',
+    ];
+
+    protected function casts(): array
+    {
+        return ['notifications_enabled' => 'boolean'];
+    }
+
+    public static function tenantColumns(): array
+    {
+        return ['customer' => 'id'];
+    }
+
+    /**
+     * Customers that are fully or partially (via single sites) visible.
+     */
+    public function scopeVisibleTo(Builder $query, ?UserModel $user): Builder
+    {
+        if ($user === null) {
+            return $query->whereRaw('1 = 0');
+        }
+        $scope = $user->tenantScope();
+        if ($scope->unrestricted) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($scope) {
+            $q->whereIn('customers.id', $scope->customerIds ?: [0]);
+            if ($scope->siteIds !== []) {
+                $q->orWhereIn('customers.id', Site::query()->whereIn('id', $scope->siteIds)->select('customer_id'));
+            }
+        });
+    }
+
+    public function sites(): HasMany
+    {
+        return $this->hasMany(Site::class);
+    }
+
+    public function firewalls(): HasMany
+    {
+        return $this->hasMany(Firewall::class);
+    }
+
+    public function collectors(): HasMany
+    {
+        return $this->hasMany(Collector::class);
+    }
+}

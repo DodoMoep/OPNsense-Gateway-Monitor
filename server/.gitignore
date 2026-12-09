@@ -1,0 +1,10 @@
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/storage/*.key
+/.phpunit.cache/
+/.env
+/.env.backup
+/database/*.sqlite
+/composer.lock.ci
