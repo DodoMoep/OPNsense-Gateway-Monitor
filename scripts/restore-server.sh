@@ -16,7 +16,7 @@ $COMPOSE stop app worker scheduler nginx || true
 
 echo "[restore] volumes"
 for vol in app_storage redis_data; do
-  docker volume create "${project}_${vol}" >/dev/null
+  docker volume create --label "com.docker.compose.project=${project}" --label "com.docker.compose.volume=${vol}" "${project}_${vol}" >/dev/null
 done
 $COMPOSE stop redis || true
 docker run --rm -v "${project}_app_storage:/data" -v "$SRC_ABS:/backup:ro" alpine:3 sh -c 'rm -rf /data/* && tar xzf /backup/storage.tgz -C /data && chown -R 82:82 /data'

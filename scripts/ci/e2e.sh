@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../../deploy/server"
 export OGM_VERSION=ci
 export COMPOSE="docker compose"
 cp .env.example .env
-sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=ci-db-pass/; s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci-root-pass/; s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=ci-redis-pass/; s#^APP_URL=.*#APP_URL=http://localhost:8080#; s/^SESSION_SECURE_COOKIE=.*/SESSION_SECURE_COOKIE=false/; s/^MAIL_MAILER=.*/MAIL_MAILER=log/" .env
+sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=ci-db-pass/; s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci-root-pass/; s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=ci-redis-pass/; s#^APP_URL=.*#APP_URL=http://localhost:8080#; s/^SESSION_SECURE_COOKIE=.*/SESSION_SECURE_COOKIE=false/; s/^MAIL_MAILER=.*/MAIL_MAILER=log/; s/^OGM_VERSION=.*/OGM_VERSION=ci/" .env
 key=$(docker compose run --rm --no-deps -e APP_KEY= app key | tail -n1)
 sed -i "s#^APP_KEY=.*#APP_KEY=${key}#" .env
 
