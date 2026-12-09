@@ -16,6 +16,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\Statistics\StatisticsService;
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -62,7 +63,7 @@ class MonitoringController extends Controller
         ]);
     }
 
-    private static function ts(?\DateTimeInterface $value): ?string
+    private static function ts(?DateTimeInterface $value): ?string
     {
         return $value ? CarbonImmutable::parse($value)->toIso8601ZuluString() : null;
     }

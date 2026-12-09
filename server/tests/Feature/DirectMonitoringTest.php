@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Ingestion\IngestionService;
 use App\Jobs\PollFirewall;
 use App\Models\Firewall;
 use App\Models\FirewallCapability;
@@ -39,7 +40,7 @@ class DirectMonitoringTest extends TestCase
     {
         Http::fake(['*/api/routes/gateway/status' => Http::response($this->fixtureRaw('real-26.7/logs-and-status/GatewayStatus.json'))]);
 
-        (new PollFirewall($this->fw->id, 'gateway_status'))->handle(app(\App\Ingestion\IngestionService::class), app(LogImporter::class));
+        (new PollFirewall($this->fw->id, 'gateway_status'))->handle(app(IngestionService::class), app(LogImporter::class));
 
         $this->assertSame(3, GatewayMeasurement::query()->count());
         Http::assertSent(function (Request $request) {
@@ -87,9 +88,9 @@ class DirectMonitoringTest extends TestCase
     {
         Http::fake(['*' => Http::failedConnection()]);
         $job = new PollFirewall($this->fw->id, 'gateway_status');
-        $job->handle(app(\App\Ingestion\IngestionService::class), app(LogImporter::class));
+        $job->handle(app(IngestionService::class), app(LogImporter::class));
         $this->travel(40)->seconds();
-        $job->handle(app(\App\Ingestion\IngestionService::class), app(LogImporter::class));
+        $job->handle(app(IngestionService::class), app(LogImporter::class));
 
         $fw = $this->fw->fresh();
         $this->assertSame('unreachable', $fw->reachability);

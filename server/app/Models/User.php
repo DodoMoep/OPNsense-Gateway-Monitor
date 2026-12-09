@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -21,7 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property ?string $timezone
  * @property ?string $two_factor_secret
  * @property ?array $two_factor_recovery_codes
- * @property ?\Illuminate\Support\Carbon $two_factor_confirmed_at
+ * @property ?Carbon $two_factor_confirmed_at
  */
 class User extends Authenticatable
 {

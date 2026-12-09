@@ -6,6 +6,7 @@ use App\Ingestion\Logs\LogPager;
 use App\OpnSense\ApiResult;
 use App\OpnSense\Endpoint;
 use Carbon\CarbonImmutable;
+use Closure;
 use Tests\TestCase;
 
 class LogPagerTest extends TestCase
@@ -13,7 +14,7 @@ class LogPagerTest extends TestCase
     /**
      * @param  array<int, array<mixed>|null>  $pages  page => payload (null = error)
      */
-    private function fetcher(array $pages, array &$calls = []): \Closure
+    private function fetcher(array $pages, array &$calls = []): Closure
     {
         return function (int $page) use ($pages, &$calls) {
             $calls[] = $page;

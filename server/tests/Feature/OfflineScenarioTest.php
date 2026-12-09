@@ -13,6 +13,7 @@ use App\Models\GatewayOutage;
 use App\Services\Collectors\CollectorSync;
 use App\Services\StalenessEvaluator;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -61,7 +62,7 @@ class OfflineScenarioTest extends TestCase
         for ($t = CarbonImmutable::parse('2026-12-09T08:00:30Z'); $t->lessThanOrEqualTo(CarbonImmutable::parse('2026-12-09T08:30:00Z')); $t = $t->addSeconds(30)) {
             $records[] = $this->status($t->toIso8601ZuluString());
         }
-        $result = app(CollectorSync::class)->batch($this->collector, ['batch_id' => (string) \Illuminate\Support\Str::uuid(), 'records' => $records]);
+        $result = app(CollectorSync::class)->batch($this->collector, ['batch_id' => (string) Str::uuid(), 'records' => $records]);
         $this->assertSame(count($records), $result['accepted']);
 
         $this->assertSame(0, DataGap::query()->count(), 'gap fully closed by synchronized data');

@@ -10,6 +10,7 @@ use App\Models\IngestedRecord;
 use App\Services\Collectors\CollectorTokens;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class CollectorProtocolTest extends TestCase
@@ -38,7 +39,7 @@ class CollectorProtocolTest extends TestCase
         return $response->json('access_token');
     }
 
-    private function batch(string $token, array $records, ?string $batchId = null): \Illuminate\Testing\TestResponse
+    private function batch(string $token, array $records, ?string $batchId = null): TestResponse
     {
         return $this->withToken($token)->postJson('/api/v1/collector/batches', [
             'batch_id' => $batchId ?? (string) Str::uuid(),

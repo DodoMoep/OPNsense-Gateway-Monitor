@@ -12,6 +12,8 @@ use App\Models\NotificationChannel;
 use App\Models\NotificationDelivery;
 use App\Models\NotificationRule;
 use App\Services\EventRecorder;
+use App\Services\Notifications\ChannelSender;
+use App\Services\Notifications\ConditionChecker;
 use App\Services\Notifications\NotificationPlanner;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
@@ -67,7 +69,7 @@ class NotificationTest extends TestCase
         Http::assertNothingSent();
 
         $this->travelTo(CarbonImmutable::parse('2026-12-09T10:01:00Z'));
-        (new SendNotification($delivery->id))->handle(app(\App\Services\Notifications\ChannelSender::class), app(\App\Services\Notifications\ConditionChecker::class), app(NotificationPlanner::class));
+        (new SendNotification($delivery->id))->handle(app(ChannelSender::class), app(ConditionChecker::class), app(NotificationPlanner::class));
 
         $this->assertSame('sent', $delivery->fresh()->status);
         Http::assertSent(function (Request $request) use ($event) {
@@ -86,7 +88,7 @@ class NotificationTest extends TestCase
         GatewayOutage::query()->update(['status' => 'closed', 'ended_at' => '2026-12-09 10:00:10']);
         $this->travelTo(CarbonImmutable::parse('2026-12-09T10:02:00Z'));
         $delivery = NotificationDelivery::query()->sole();
-        (new SendNotification($delivery->id))->handle(app(\App\Services\Notifications\ChannelSender::class), app(\App\Services\Notifications\ConditionChecker::class), app(NotificationPlanner::class));
+        (new SendNotification($delivery->id))->handle(app(ChannelSender::class), app(ConditionChecker::class), app(NotificationPlanner::class));
 
         $this->assertSame('cancelled', $delivery->fresh()->status);
         $this->assertSame('condition_resolved', $delivery->fresh()->suppression_reason);

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\User;
+
 /**
  * Role and permission catalogue (brief section 25).
  */
@@ -66,7 +68,7 @@ final class Roles
      *
      * @return list<string>
      */
-    public static function assignableBy(\App\Models\User $user): array
+    public static function assignableBy(User $user): array
     {
         if ($user->hasRole(self::SUPER_ADMIN)) {
             return self::ALL;

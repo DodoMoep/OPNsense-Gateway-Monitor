@@ -2,18 +2,26 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Web\FirewallController;
 use App\Ingestion\IngestionService;
+use App\Models\AuditLog;
 use App\Models\Collector;
+use App\Models\ConfigurationWarning;
+use App\Models\Customer;
 use App\Models\Event;
 use App\Models\FailoverEpisode;
 use App\Models\Firewall;
 use App\Models\Gateway;
 use App\Models\GatewayGroup;
+use App\Models\NotificationChannel;
+use App\Models\Setting;
+use App\Models\Site;
 use App\Models\User;
 use App\Security\Totp;
 use App\Services\Collectors\CollectorTokens;
 use App\Support\Roles;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -63,7 +71,7 @@ class WebInterfaceTest extends TestCase
             '/warnings', '/warnings?resolved=1', '/notifications', '/maintenance', '/users', '/users/create',
             '/profile', '/settings', '/system', '/audit',
         ];
-        foreach (\App\Http\Controllers\Web\FirewallController::TABS as $tab) {
+        foreach (FirewallController::TABS as $tab) {
             $pages[] = '/firewalls/'.$this->fw->id.'?tab='.$tab;
         }
 
@@ -85,9 +93,9 @@ class WebInterfaceTest extends TestCase
         $this->actingAs($this->admin)->post('/customers', [
             'name' => 'ACME', 'customer_number' => 'K-1', 'status' => 'active', 'timezone' => 'Europe/Berlin',
         ])->assertRedirect();
-        $customerId = \App\Models\Customer::where('customer_number', 'K-1')->value('id');
+        $customerId = Customer::where('customer_number', 'K-1')->value('id');
         $this->actingAs($this->admin)->post('/sites', ['customer_id' => $customerId, 'name' => 'HQ', 'code' => 'HQ', 'status' => 'active'])->assertRedirect();
-        $siteId = \App\Models\Site::where('code', 'HQ')->value('id');
+        $siteId = Site::where('code', 'HQ')->value('id');
 
         $this->actingAs($this->admin)->post('/collectors', [
             'site_id' => $siteId, 'name' => 'col-hq', 'buffer_days' => 30, 'buffer_max_mb' => 1024, 'batch_size' => 500, 'sync_parallelism' => 1, 'heartbeat_interval' => 30,
@@ -102,7 +110,7 @@ class WebInterfaceTest extends TestCase
         ])->assertRedirect();
         $fw = Firewall::where('name', 'fw-hq')->first();
         $this->assertSame('secret', $fw->api_secret);
-        $this->assertNotSame('secret', \Illuminate\Support\Facades\DB::table('firewalls')->where('id', $fw->id)->value('api_secret'), 'stored encrypted');
+        $this->assertNotSame('secret', DB::table('firewalls')->where('id', $fw->id)->value('api_secret'), 'stored encrypted');
         $this->assertSame(60, $fw->interval('gateway_status'));
 
         // Editing without credentials keeps them.
@@ -118,7 +126,7 @@ class WebInterfaceTest extends TestCase
         $this->assertSame('revoked', $collector->fresh()->status);
 
         $this->actingAs($this->admin)->post('/notifications/channels', ['name' => 'mail', 'type' => 'email', 'recipients' => 'a@example.com, b@example.com', 'customer_id' => $customerId])->assertRedirect();
-        $channel = \App\Models\NotificationChannel::first();
+        $channel = NotificationChannel::first();
         $this->assertSame(['a@example.com', 'b@example.com'], $channel->config['recipients']);
         $this->actingAs($this->admin)->post('/notifications/rules', [
             'name' => 'down', 'customer_id' => $customerId, 'event_types' => ['gateway_down'], 'min_severity' => 'warning',
@@ -138,12 +146,12 @@ class WebInterfaceTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertTrue(User::where('email', 'op@example.com')->first()->hasRole(Roles::OPERATOR));
 
-        $warning = \App\Models\ConfigurationWarning::first();
+        $warning = ConfigurationWarning::first();
         $this->actingAs($this->admin)->post('/warnings/'.$warning->id.'/acknowledge')->assertRedirect();
         $this->actingAs($this->admin)->post('/firewalls/'.$this->fw->id.'/rebuild', ['from' => '2026-12-09T00:00'])->assertRedirect();
         $this->actingAs($this->admin)->put('/settings', ['ogm__retention__raw_logs_days' => 120])->assertRedirect();
-        $this->assertSame(120, \App\Models\Setting::read('ogm.retention.raw_logs_days'));
-        $this->assertGreaterThan(5, \App\Models\AuditLog::count());
+        $this->assertSame(120, Setting::read('ogm.retention.raw_logs_days'));
+        $this->assertGreaterThan(5, AuditLog::count());
     }
 
     public function test_admin_cannot_escalate_roles(): void

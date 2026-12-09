@@ -59,9 +59,10 @@ jobs:
           vendor/bin/pint -q || true
           git diff --exit-code -- . || (git diff -- . | python3 ../scripts/ci/annotate.py diff pint "")
       - name: Static analysis (Larastan)
-        if: matrix.db == 'sqlite'
+        if: ${{ !cancelled() && matrix.db == 'sqlite' }}
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
       - name: Tests
+        if: ${{ !cancelled() }}
         env:
           DB_CONNECTION: ${{ matrix.db }}
           DB_HOST: 127.0.0.1
@@ -70,9 +71,15 @@ jobs:
           DB_USERNAME: ogm
           DB_PASSWORD: ogm
         run: |
-          php artisan test --compact --log-junit=junit.xml || (python3 ../scripts/ci/annotate.py junit junit.xml server/; exit 1)
+          php artisan test --compact --log-junit=junit.xml > test-output.txt 2>&1 || {
+            cat test-output.txt
+            [ -s junit.xml ] && python3 ../scripts/ci/annotate.py junit junit.xml server/
+            grep -v "^  [.✓]" test-output.txt | python3 ../scripts/ci/annotate.py text phpunit-output
+            exit 1
+          }
+          cat test-output.txt
       - name: Dependency audit
-        if: matrix.db == 'sqlite'
+        if: ${{ !cancelled() && matrix.db == 'sqlite' }}
         run: composer audit --no-interaction
 
   frontend:
@@ -107,12 +114,22 @@ jobs:
       - run: go mod verify
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -d . | python3 ../scripts/ci/annotate.py diff gofmt collector/)
-      - run: go vet ./...
+      - name: go vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
       - name: go test
-        run: go test -race -count=1 -json ./... > gotest.json || (python3 ../scripts/ci/annotate.py gotest gotest.json; exit 1)
+        if: ${{ !cancelled() }}
+        run: |
+          go test -race -count=1 -json ./... > gotest.json 2> gotest.err || {
+            python3 ../scripts/ci/annotate.py gotest gotest.json
+            python3 ../scripts/ci/annotate.py text go-build < gotest.err
+            exit 1
+          }
       - name: govulncheck
+        if: ${{ !cancelled() }}
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: staticcheck
+        if: ${{ !cancelled() }}
         run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
 
   docker:

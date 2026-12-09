@@ -16,6 +16,7 @@ use App\Models\ImportRun;
 use App\Models\MonitoringRun;
 use App\Models\RouteChange;
 use App\Models\RoutingSnapshot;
+use App\Models\Site;
 use App\OpnSense\CaStore;
 use App\OpnSense\Endpoint;
 use App\Security\BlockedTargetException;
@@ -214,7 +215,7 @@ class FirewallController extends WebController
             'intervals.*' => ['nullable', 'integer', 'min:10', 'max:86400'],
         ]);
 
-        $site = \App\Models\Site::findOrFail($data['site_id']);
+        $site = Site::findOrFail($data['site_id']);
         $this->requireTenant($request, (int) $site->customer_id, (int) $site->id);
         $data['customer_id'] = $site->customer_id;
 

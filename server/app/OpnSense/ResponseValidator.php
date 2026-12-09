@@ -2,6 +2,8 @@
 
 namespace App\OpnSense;
 
+use JsonException;
+
 /**
  * Structural validation of OPNsense responses. Unknown fields are always tolerated;
  * missing optional fields are tolerated; only the fields required for processing are checked.
@@ -21,7 +23,7 @@ final class ResponseValidator
         }
         try {
             $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return null;
         }
 

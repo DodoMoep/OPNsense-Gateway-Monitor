@@ -71,9 +71,23 @@ def diff(title: str, prefix: str) -> int:
     return count
 
 
+def text(title: str) -> int:
+    """Last part of a command output (e.g. fatal errors before any report was written)."""
+    data = sys.stdin.read()
+    if not data.strip():
+        return 0
+    # Several annotations so long outputs are not cut too early.
+    tail = data[-12000:]
+    for i in range(0, len(tail), 3500):
+        print(f"::error title={title} ({i // 3500 + 1})::{esc(tail[i:i + 3500])}")
+    return 1
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
-    if mode == "junit":
+    if mode == "text":
+        n = text(sys.argv[2])
+    elif mode == "junit":
         n = junit(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
     elif mode == "gotest":
         n = gotest(sys.argv[2])

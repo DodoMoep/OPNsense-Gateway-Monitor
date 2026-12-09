@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Ingestion\Logs\LogPager;
 use App\Models\Collector;
 use App\Models\Customer;
 use App\Models\Firewall;
@@ -110,7 +111,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function logPayload(string $type, string $phrase, array $rows): array
     {
-        $rows = \App\Ingestion\Logs\LogPager::withOccurrences($rows);
+        $rows = LogPager::withOccurrences($rows);
 
         return ['log_type' => $type, 'search_phrase' => $phrase, 'rows' => $rows, 'window' => ['complete' => true, 'newest' => $rows[0]['timestamp'] ?? null]];
     }

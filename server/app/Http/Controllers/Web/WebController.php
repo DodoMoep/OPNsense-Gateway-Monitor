@@ -8,6 +8,7 @@ use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * Common helpers for the WebGUI: permission + tenant checks.
@@ -52,7 +53,7 @@ abstract class WebController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Customer>
+     * @return Collection<int, Customer>
      */
     protected function customers(Request $request)
     {
@@ -60,7 +61,7 @@ abstract class WebController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Site>
+     * @return Collection<int, Site>
      */
     protected function sites(Request $request)
     {

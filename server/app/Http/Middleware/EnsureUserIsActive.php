@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ApiErrors;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,7 @@ class EnsureUserIsActive
         $user = $request->user();
         if ($user !== null && ! $user->is_active) {
             if ($request->is('api/*')) {
-                return \App\Support\ApiErrors::response(403, 'account_disabled', 'Account is disabled.');
+                return ApiErrors::response(403, 'account_disabled', 'Account is disabled.');
             }
             Auth::guard('web')->logout();
             $request->session()->invalidate();

@@ -10,6 +10,7 @@ use App\Models\Gateway;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 
 /**
@@ -80,7 +81,7 @@ class EventRecorder
 
         try {
             $event->save();
-        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+        } catch (UniqueConstraintViolationException) {
             return null; // concurrent insert of the same event
         }
 

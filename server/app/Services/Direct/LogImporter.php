@@ -7,6 +7,7 @@ use App\Ingestion\Logs\LocalTimeConverter;
 use App\Ingestion\Logs\LogPager;
 use App\Models\Firewall;
 use App\Models\ImportRun;
+use App\Models\RawLog;
 use App\Models\SyncState;
 use App\OpnSense\OpnSenseClient;
 use Carbon\CarbonImmutable;
@@ -114,7 +115,7 @@ class LogImporter
             ],
         ]], 'direct', historical: $mode !== 'incremental', importRunId: $run->id);
 
-        $newRows = (int) \App\Models\RawLog::query()->where('import_run_id', $run->id)->count();
+        $newRows = (int) RawLog::query()->where('import_run_id', $run->id)->count();
         $run->update([
             'status' => in_array('max_pages_reached', $window->anomalies, true) ? 'partial' : 'completed',
             'finished_at' => now(),

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\Firewall;
 use App\Models\Gateway;
+use App\Models\Site;
 use App\Models\User;
 use App\Services\EventRecorder;
 use App\Support\Roles;
@@ -46,7 +47,7 @@ class TenancyAndApiTest extends TestCase
 
     public function test_site_scoped_user_sees_only_that_site(): void
     {
-        $otherSiteFw = Firewall::factory()->create(['customer_id' => $this->ownFw->customer_id, 'site_id' => \App\Models\Site::factory()->create(['customer_id' => $this->ownFw->customer_id])->id]);
+        $otherSiteFw = Firewall::factory()->create(['customer_id' => $this->ownFw->customer_id, 'site_id' => Site::factory()->create(['customer_id' => $this->ownFw->customer_id])->id]);
         $siteUser = $this->userWithRole(Roles::CUSTOMER_VIEWER, [], [$this->ownFw->site_id]);
 
         $this->actingAs($siteUser)->get('/firewalls')->assertOk()->assertSee($this->ownFw->name)->assertDontSee($otherSiteFw->name);

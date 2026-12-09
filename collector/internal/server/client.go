@@ -33,7 +33,9 @@ type APIError struct {
 	Message string
 }
 
-func (e *APIError) Error() string { return fmt.Sprintf("server HTTP %d: %s %s", e.Status, e.Code, e.Message) }
+func (e *APIError) Error() string {
+	return fmt.Sprintf("server HTTP %d: %s %s", e.Status, e.Code, e.Message)
+}
 
 // Retryable reports whether the request may succeed later.
 func (e *APIError) Retryable() bool { return e.Status == 429 || e.Status >= 500 || e.Status == 408 }

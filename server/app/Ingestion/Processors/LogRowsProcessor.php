@@ -2,6 +2,7 @@
 
 namespace App\Ingestion\Processors;
 
+use App\Ingestion\Analysis\OutageAnalyzer;
 use App\Ingestion\DirtyState;
 use App\Ingestion\GatewayResolver;
 use App\Ingestion\Logs\Fingerprint;
@@ -18,7 +19,7 @@ use DateTimeZone;
 
 /**
  * Stores log rows idempotently (fingerprint) and extracts route facts from system logs.
- * Gateway alarm interpretation happens in {@see \App\Ingestion\Analysis\OutageAnalyzer}
+ * Gateway alarm interpretation happens in {@see OutageAnalyzer}
  * which replays raw logs, so late or out-of-order rows are handled by a rebuild.
  *
  * Payload:
