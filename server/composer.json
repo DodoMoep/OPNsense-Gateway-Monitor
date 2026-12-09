@@ -13,7 +13,7 @@
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.1|^5.0",
         "laravel/tinker": "^2.10|^3.0",
-        "spatie/laravel-permission": "^6.20|^7.0"
+        "spatie/laravel-permission": "^8.5.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
