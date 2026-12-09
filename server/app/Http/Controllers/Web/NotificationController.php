@@ -140,7 +140,7 @@ class NotificationController extends WebController
         ]);
         $this->scopeCustomer($request, $data['customer_id'] ?? null);
 
-        $config = $existing?->config ?? [];
+        $config = $existing->config ?? [];
         if ($data['type'] === 'email') {
             $recipients = array_values(array_filter(array_map('trim', preg_split('/[,;\s]+/', (string) $data['recipients']) ?: [])));
             foreach ($recipients as $address) {

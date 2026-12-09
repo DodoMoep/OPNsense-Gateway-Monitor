@@ -41,9 +41,9 @@ class ChannelSender
 
             return [
                 'kind' => 'summary',
-                'subject' => sprintf('[OGM] %s: %d events received after offline period', $firewall?->name ?? 'firewall', $payload['events'] ?? 0),
+                'subject' => sprintf('[OGM] %s: %d events received after offline period', $firewall->name ?? 'firewall', $payload['events'] ?? 0),
                 'text' => sprintf("Firewall: %s\nEvents: %d\nPeriod: %s - %s (UTC)\nThe events were recorded locally and synchronized later; see the event list for details.",
-                    $firewall?->name ?? '?', $payload['events'] ?? 0, $payload['first_at'] ?? '?', $payload['last_at'] ?? '?'),
+                    $firewall->name ?? '?', $payload['events'] ?? 0, $payload['first_at'] ?? '?', $payload['last_at'] ?? '?'),
                 'data' => $payload,
             ];
         }
@@ -59,7 +59,7 @@ class ChannelSender
             'recovery' => '[OGM][recovered] ',
             default => '[OGM] ',
         };
-        $location = trim(($event->customer?->name ?? '').' / '.($event->site?->name ?? '').' / '.($event->firewall?->name ?? ''), ' /');
+        $location = trim(($event->customer->name ?? '').' / '.($event->site->name ?? '').' / '.($event->firewall->name ?? ''), ' /');
 
         return [
             'kind' => $delivery->kind,

@@ -48,8 +48,8 @@ class EventRecorder
             return null;
         }
 
-        $customerId = $firewall?->customer_id ?? $collector?->customer_id;
-        $siteId = $firewall?->site_id ?? $collector?->site_id;
+        $customerId = $firewall->customer_id ?? $collector?->customer_id;
+        $siteId = $firewall->site_id ?? $collector?->site_id;
         if ($customerId === null) {
             return null;
         }

@@ -219,7 +219,7 @@ class OutageAnalyzer
                     'firewall_id' => $firewall->id,
                     'kind' => 'down',
                     'started_at' => $segment->started_at,
-                    'start_lower_bound' => $previous?->ended_at ?? $previous?->last_observed_at,
+                    'start_lower_bound' => $previous->ended_at ?? $previous?->last_observed_at,
                     'cause' => 'status reading down',
                     'source' => 'status',
                     'confidence' => 'derived',

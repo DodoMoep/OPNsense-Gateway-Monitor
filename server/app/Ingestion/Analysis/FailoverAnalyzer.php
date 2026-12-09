@@ -204,7 +204,7 @@ class FailoverAnalyzer
         }
         $snapshot = RoutingSnapshot::query()->where('firewall_id', $firewall->id)->where('address_family', $family)
             ->where('valid_from', '<', $from)->orderByDesc('valid_from')->first();
-        $routes = $snapshot?->default_routes ?? [];
+        $routes = $snapshot->default_routes ?? [];
         if (count($routes) === 1) {
             return ['ip' => $routes[0]['gateway'], 'gateway_id' => $this->resolver->byIp($firewall, $routes[0]['gateway'])?->id];
         }
@@ -302,7 +302,7 @@ class FailoverAnalyzer
         $at = CarbonImmutable::parse($event->started_at);
         $this->events->record(
             $type, $at, $event->type === 'failback' ? 'info' : 'warning', $event->confidence,
-            sprintf('%s: %s %s -> %s', $firewall->name, $event->type, $from?->name ?? $event->from_ip ?? '?', $to?->name ?? $event->to_ip),
+            sprintf('%s: %s %s -> %s', $firewall->name, $event->type, $from->name ?? $event->from_ip ?? '?', $to->name ?? $event->to_ip),
             "fw:{$firewall->id}:{$episode->address_family}:{$at->getTimestamp()}:{$event->to_ip}",
             firewall: $firewall, gateway: $to,
             details: [
