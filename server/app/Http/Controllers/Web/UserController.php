@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -169,7 +170,7 @@ class UserController extends WebController
             }
         }
         if ($data['role'] !== Roles::SUPER_ADMIN && $parsed === []) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['scopes' => __('users.scope_required')]);
+            throw ValidationException::withMessages(['scopes' => __('users.scope_required')]);
         }
         $data['scopes'] = $parsed;
 

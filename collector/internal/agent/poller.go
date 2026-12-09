@@ -49,8 +49,8 @@ func (a *Agent) pollerManager(ctx context.Context) {
 		if c != nil && c.Version != version {
 			stop()
 			version = c.Version
-			var pctx context.Context
-			pctx, cancel = context.WithCancel(ctx)
+			pctx, pcancel := context.WithCancel(ctx)
+			cancel = pcancel
 			for _, fw := range c.Firewalls {
 				client, err := opnsense.NewClient(opnsense.Target{
 					BaseURL: fw.BaseURL, APIKey: fw.APIKey, APISecret: fw.APISecret, VerifyTLS: fw.VerifyTLS,

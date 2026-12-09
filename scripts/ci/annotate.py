@@ -16,18 +16,20 @@ def esc(text: str) -> str:
 
 
 def junit(path: str, prefix: str) -> int:
-    count = 0
+    """All failures in compact form (no stack frames), spread over up to 10 annotations."""
+    parts = []
     for case in ET.parse(path).getroot().iter("testcase"):
         for kind in ("failure", "error"):
             for node in case.findall(kind):
-                msg = (node.get("message") or "") + "\n" + (node.text or "")
-                file = case.get("file", "")
-                if prefix and file and "/server/" in file:
-                    file = prefix + file.split("/server/", 1)[1]
-                line = case.get("line", "1")
-                print(f"::error file={file},line={line},title={case.get('class')}::{case.get('name')}: {esc(msg)}")
-                count += 1
-    return count
+                text = (node.text or node.get("message") or "").strip()
+                lines = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#") and "/vendor/" not in ln]
+                parts.append(f"[{case.get('class', '').split(chr(92))[-1]}::{case.get('name')}] " + "\n".join(lines[:12]))
+    if not parts:
+        return 0
+    blob = "\n\n".join(parts)
+    for i in range(0, min(len(blob), 35000), 3500):
+        print(f"::error title=phpunit ({len(parts)} failures, part {i // 3500 + 1})::{esc(blob[i:i + 3500])}")
+    return len(parts)
 
 
 def gotest(path: str) -> int:

@@ -19,6 +19,7 @@ return [
     ],
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'cache'),
-        'store' => env('APP_MAINTENANCE_STORE', 'redis'),
+        // null = default cache store (Redis in production, array in tests).
+        'store' => env('APP_MAINTENANCE_STORE'),
     ],
 ];
