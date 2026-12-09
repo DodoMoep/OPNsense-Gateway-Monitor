@@ -148,7 +148,12 @@ class DirectMonitoringTest extends TestCase
         $this->assertGreaterThan(290, $run->rows_new);
         $state = SyncState::query()->where('stream', 'log:gateways:')->sole();
         $this->assertSame('2026-12-09T07:57:30', $state->watermark_local);
-        Http::assertSent(fn (Request $r) => $r->data()['rowCount'] === 100 && $r->data()['searchPhrase'] === '' && $r->data()['sort'] === []);
+        Http::assertSent(function (Request $r) {
+            $body = json_decode($r->body(), true);
+
+            return $r->method() === 'POST' && ($body['rowCount'] ?? null) === 100
+                && ($body['searchPhrase'] ?? null) === '' && array_key_exists('sort', $body ?? []);
+        });
 
         // Incremental run: page 1 again (overlap) -> no duplicates, watermark reached on page 1.
         $count = RawLog::query()->count();

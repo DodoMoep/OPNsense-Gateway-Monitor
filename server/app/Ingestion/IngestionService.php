@@ -41,6 +41,7 @@ class IngestionService
         private readonly GroupEvaluator $groups,
         private readonly ConfigurationAnalyzer $configAnalyzer,
         private readonly EventRecorder $events,
+        private readonly GatewayResolver $resolver,
     ) {}
 
     /**
@@ -61,6 +62,8 @@ class IngestionService
         $lock = Cache::lock('ogm:ingest:firewall:'.$firewall->id, 120);
         $lock->block(60);
         try {
+            // Gateways may have been changed meanwhile (staleness evaluation, UI): no stale cache.
+            $this->resolver->forget($firewall);
             $this->events->historical($historical);
             DB::transaction(function () use ($firewall, $records, $source, $dirty, $importRunId, &$result) {
                 foreach ($records as $record) {

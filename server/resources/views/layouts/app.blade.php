@@ -32,7 +32,8 @@
         ['audit.index', 'clipboard-list', __('Audit log'), 'audit.view'],
     ];
 @endphp
-<script type="application/json" id="ogm-i18n">@json(['rtt' => __('RTT (ms)'), 'rttd' => __('RTT deviation (ms)'), 'loss' => __('Packet loss (%)')])</script>
+@php($chartI18n = ['rtt' => __('RTT (ms)'), 'rttd' => __('RTT deviation (ms)'), 'loss' => __('Packet loss (%)')])
+<script type="application/json" id="ogm-i18n">@json($chartI18n)</script>
 <div class="ogm-layout">
     <nav class="ogm-sidebar p-3 d-flex flex-column">
         <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-3 text-decoration-none text-reset">

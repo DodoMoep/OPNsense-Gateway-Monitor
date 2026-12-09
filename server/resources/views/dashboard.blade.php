@@ -36,10 +36,14 @@
     <div class="col-xl-4">
         <x-card :title="__('Firewall reachability')" icon="shield-halved">
             <div class="chart-container" style="height:200px"><canvas data-json="chart-reachability"></canvas></div>
-            <script type="application/json" id="chart-reachability">@json(['type' => 'doughnut', 'data' => [
-                'labels' => $reachability->keys()->map(fn ($k) => __('state.'.$k))->values(),
-                'datasets' => [['data' => $reachability->values(), 'backgroundColor' => $reachability->keys()->map(fn ($k) => ['reachable' => '#198754', 'unreachable' => '#dc3545', 'api_error' => '#ffc107'][$k] ?? '#6c757d')->values()]],
-            ]])</script>
+            @php
+                $reachColors = ['reachable' => '#198754', 'unreachable' => '#dc3545', 'api_error' => '#ffc107'];
+                $chartReachability = ['type' => 'doughnut', 'data' => [
+                    'labels' => $reachability->keys()->map(fn ($k) => __('state.'.$k))->values(),
+                    'datasets' => [['data' => $reachability->values(), 'backgroundColor' => $reachability->keys()->map(fn ($k) => $reachColors[$k] ?? '#6c757d')->values()]],
+                ]];
+            @endphp
+            <script type="application/json" id="chart-reachability">@json($chartReachability)</script>
             @if($problemFirewalls->isNotEmpty())
                 <ul class="list-unstyled small mt-2 mb-0">
                     @foreach($problemFirewalls as $fw)
@@ -52,10 +56,14 @@
     <div class="col-xl-4">
         <x-card :title="__('Gateway states')" icon="network-wired">
             <div class="chart-container" style="height:200px"><canvas data-json="chart-gateways"></canvas></div>
-            <script type="application/json" id="chart-gateways">@json(['type' => 'doughnut', 'data' => [
-                'labels' => $gatewayStates->keys()->map(fn ($k) => __('state.'.$k))->values(),
-                'datasets' => [['data' => $gatewayStates->values(), 'backgroundColor' => $gatewayStates->keys()->map(fn ($k) => ['online' => '#198754', 'down' => '#dc3545', 'packet_loss' => '#fd7e14', 'high_latency' => '#ffc107', 'degraded' => '#ffc107', 'stale' => '#adb5bd', 'unknown' => '#6c757d', 'disabled' => '#343a40', 'monitoring_disabled' => '#0dcaf0'][$k] ?? '#6c757d')->values()]],
-            ]])</script>
+            @php
+                $stateColors = ['online' => '#198754', 'down' => '#dc3545', 'packet_loss' => '#fd7e14', 'high_latency' => '#ffc107', 'degraded' => '#ffc107', 'stale' => '#adb5bd', 'unknown' => '#6c757d', 'disabled' => '#343a40', 'monitoring_disabled' => '#0dcaf0'];
+                $chartGateways = ['type' => 'doughnut', 'data' => [
+                    'labels' => $gatewayStates->keys()->map(fn ($k) => __('state.'.$k))->values(),
+                    'datasets' => [['data' => $gatewayStates->values(), 'backgroundColor' => $gatewayStates->keys()->map(fn ($k) => $stateColors[$k] ?? '#6c757d')->values()]],
+                ]];
+            @endphp
+            <script type="application/json" id="chart-gateways">@json($chartGateways)</script>
         </x-card>
     </div>
     <div class="col-xl-4">
