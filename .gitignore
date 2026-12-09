@@ -1,0 +1,9 @@
+# Original (non-anonymized) API exports must never be committed.
+test-fixtures/opnsense/*.zip
+.idea/
+.vscode/
+*.swp
+.DS_Store
+/deploy/server/.env
+/deploy/collector/.env
+/backups/

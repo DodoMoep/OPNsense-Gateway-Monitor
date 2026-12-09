@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
+adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - unreleased
+
+### Added
+- Central server (Laravel 13): customers, sites, firewalls, gateways, gateway groups, tenants, roles.
+- OPNsense 26.7 adapter with capability matrix, error classification, TLS/CA options, SSRF protection.
+- Direct monitoring with spread polling, backoff/jitter and historical log import.
+- Event processor: gateway outages, default route changes, failover/failback episodes,
+  derived group tiers, configuration warnings, data gaps.
+- Go collector with SQLite offline buffer, registration, central configuration, at-least-once sync.
+- Web UI (Bootstrap 5, DataTables 2, Chart.js, light/dark mode, German/English).
+- Statistics with availability and data coverage, CSV export, notifications (SMTP, webhook),
+  maintenance windows.
+- REST API v1 with OpenAPI description, Zabbix template, health endpoints.
+- Docker images (amd64/arm64), compose bundles, GitHub Actions CI/release, backup/restore scripts.
