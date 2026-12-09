@@ -43,11 +43,12 @@ green is tracked under *Verification* below.
 | Check | Where | Result |
 |---|---|---|
 | Fixture anonymization (no public IPs/hostnames/paths) | local | passed |
-| Vite/JS build | local + CI | see CI |
-| PHPUnit (SQLite + MariaDB) | CI only | see CI |
-| Pint / Larastan | CI only | see CI |
-| Go test / vet / govulncheck | CI only | see CI |
-| Docker builds amd64/arm64, compose config | CI only | see CI |
+| Vite/JS build | local + CI | passed (CI run 48326617165) |
+| PHPUnit (SQLite + MariaDB) | CI only | passed |
+| Pint / Larastan (level 1) | CI only | passed |
+| Go test / vet / govulncheck / go mod tidy | CI only | passed |
+| Docker builds, compose config, e2e stack + backup/restore | CI only | passed |
+| Multi-arch GHCR release incl. Trivy scan | CI only | images pushed; scan fixed (lowercase image ref), re-run pending |
 | Real OPNsense integration | **not performed** | no device reachable |
 | Real backup/restore on Docker host | **not performed** | scripted + CI smoke test only |
 
@@ -87,7 +88,8 @@ See `docs/adr/`. Summary:
 
 ## Open tasks
 
-- Commit `server/composer.lock` produced by CI (see above).
+- Commit `server/composer.lock` (resolved in CI; artifact download requires authentication).
+- Raise Larastan level (relations now carry generic return types).
 - Run the real-device integration checklist in `docs/testing.md` against an OPNsense 26.7 test
   firewall and record the results here.
 - Publish first release tag `v1.0.0` after CI is green.
