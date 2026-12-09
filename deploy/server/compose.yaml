@@ -1,0 +1,143 @@
+# OPNsense Gateway Monitor – central server
+#   cp .env.example .env   (fill in secrets)
+#   docker compose pull && docker compose up -d
+name: ogm
+
+x-app: &app
+  image: ${OGM_REGISTRY:-ghcr.io/dodomoep}/opnsense-gateway-monitor-server:${OGM_VERSION:-latest}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    TZ: ${TZ:-Europe/Berlin}
+    APP_VERSION: ${OGM_VERSION:-latest}
+    DB_CONNECTION: mariadb
+    DB_HOST: mariadb
+    REDIS_HOST: redis
+  volumes:
+    - app_storage:/var/www/html/storage
+  networks: [backend, egress]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  app:
+    <<: *app
+    command: ["app"]
+    depends_on:
+      mariadb: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "php", "artisan", "ogm:health", "--ready"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 1024M }
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      app: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "php", "artisan", "ogm:health"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+    deploy:
+      replicas: ${OGM_WORKER_REPLICAS:-1}
+      resources:
+        limits: { cpus: "2.0", memory: 768M }
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    depends_on:
+      app: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "php", "artisan", "ogm:health"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512M }
+
+  nginx:
+    image: ${OGM_REGISTRY:-ghcr.io/dodomoep}/opnsense-gateway-monitor-nginx:${OGM_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      app: { condition: service_healthy }
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:8080"
+    networks: [backend, egress]
+    read_only: true
+    tmpfs: ["/tmp", "/var/cache/nginx"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 128M }
+
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      MARIADB_DATABASE: ${DB_DATABASE:-ogm}
+      MARIADB_USER: ${DB_USERNAME:-ogm}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set}
+      MARIADB_AUTO_UPGRADE: "1"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-buffer-pool-size=${DB_BUFFER_POOL:-512M}", "--max-connections=200"]
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 2048M }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Queue and cache; AOF persistence keeps queued jobs across restarts.
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD must be set}", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 384M }
+
+networks:
+  # Database and Redis are only reachable on this internal network (no published ports).
+  backend:
+    internal: true
+  # Outbound access for OPNsense API polling, SMTP and webhooks.
+  egress: {}
+
+volumes:
+  mariadb_data:
+  redis_data:
+  app_storage:

@@ -1,0 +1,33 @@
+# OPNsense Gateway Monitor – collector (one per site, monitors one or more firewalls).
+# Only outbound HTTPS to SERVER_URL and to the local firewall API; no published ports.
+#   cp .env.example .env && docker compose up -d
+name: ogm-collector
+
+services:
+  collector:
+    image: ${OGM_REGISTRY:-ghcr.io/dodomoep}/opnsense-gateway-monitor-collector:${OGM_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      SERVER_URL: ${SERVER_URL:?SERVER_URL must be set}
+      # One-time registration token from the server UI; ignored once registered.
+      COLLECTOR_TOKEN: ${COLLECTOR_TOKEN:-}
+      COLLECTOR_TOKEN_FILE: ${COLLECTOR_TOKEN_FILE:-}
+      SERVER_CA_FILE: ${SERVER_CA_FILE:-}
+      COLLECTOR_ENCRYPTION_KEY_FILE: ${COLLECTOR_ENCRYPTION_KEY_FILE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - collector_data:/data
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
+
+volumes:
+  collector_data:

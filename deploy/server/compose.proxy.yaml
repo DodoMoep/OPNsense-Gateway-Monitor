@@ -1,0 +1,10 @@
+# Optional: attach nginx to an existing external reverse-proxy network instead of publishing a port.
+#   docker compose -f compose.yaml -f compose.proxy.yaml up -d
+services:
+  nginx:
+    ports: !reset []
+    networks: [backend, egress, proxy]
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}
