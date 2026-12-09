@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Dockhand deployment guide (`docs/dockhand.md`).
+
+### Fixed
+- Server compose file: `.env` optional, secrets passed explicitly (works with Dockhand secret variables).
+- Release assets use unique file names (server/collector compose and env examples collided).
+- Installation guide downloads version-pinned files.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

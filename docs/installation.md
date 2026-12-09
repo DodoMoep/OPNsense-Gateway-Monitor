@@ -12,8 +12,11 @@
 
 ```bash
 mkdir -p /opt/ogm && cd /opt/ogm
-curl -LO https://github.com/DodoMoep/OPNsense-Gateway-Monitor/releases/latest/download/compose.yaml
-curl -L -o .env https://github.com/DodoMoep/OPNsense-Gateway-Monitor/releases/latest/download/.env.example
+VERSION=1.0.0   # gewünschte Version
+BASE=https://raw.githubusercontent.com/DodoMoep/OPNsense-Gateway-Monitor/v$VERSION/deploy/server
+curl -fLO "$BASE/compose.yaml"
+curl -fLO "$BASE/compose.proxy.yaml"   # nur bei externem Proxy-Netz
+curl -fL -o .env "$BASE/.env.example"
 # alternativ: Repository klonen und deploy/server verwenden
 ```
 

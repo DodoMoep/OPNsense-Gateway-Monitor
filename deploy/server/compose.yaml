@@ -6,10 +6,18 @@ name: ogm
 x-app: &app
   image: ${OGM_REGISTRY:-ghcr.io/dodomoep}/opnsense-gateway-monitor-server:${OGM_VERSION:-latest}
   restart: unless-stopped
-  env_file: .env
+  # Optional: in Dockhand, variables marked as secret are not written to .env.
+  env_file:
+    - path: .env
+      required: false
   environment:
     TZ: ${TZ:-Europe/Berlin}
     APP_VERSION: ${OGM_VERSION:-latest}
+    # Passed explicitly so they also arrive when set only as (secret) stack variables.
+    APP_KEY: ${APP_KEY:-}
+    DB_PASSWORD: ${DB_PASSWORD:-}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     DB_CONNECTION: mariadb
     DB_HOST: mariadb
     REDIS_HOST: redis

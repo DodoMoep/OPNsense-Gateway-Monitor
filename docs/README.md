@@ -5,6 +5,7 @@
 | Überblick & Architektur | [architecture.md](architecture.md) |
 | Begriffe: Ausfall, Routenwechsel, Failover, Gruppen-Failover, Verkehr | [interpretation.md](interpretation.md) |
 | Voraussetzungen & Docker-Installation | [installation.md](installation.md) |
+| Deployment mit Dockhand (Zentrale und Collector) | [dockhand.md](dockhand.md) |
 | Erstkonfiguration (Admin, Kunden, Standorte, Firewalls) | [first-steps.md](first-steps.md) |
 | Externer Reverse Proxy (Nginx/HAProxy) | [reverse-proxy.md](reverse-proxy.md) |
 | OPNsense-API-Benutzer mit minimalen Rechten, Firewall-Einrichtung | [opnsense-api.md](opnsense-api.md) |

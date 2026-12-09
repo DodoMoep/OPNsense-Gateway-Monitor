@@ -106,13 +106,18 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > release-notes.md
           test -s release-notes.md || echo "See CHANGELOG.md" > release-notes.md
+      - name: Prepare release assets (unique file names)
+        run: |
+          mkdir -p dist
+          cp deploy/server/compose.yaml dist/server-compose.yaml
+          cp deploy/server/compose.proxy.yaml dist/server-compose.proxy.yaml
+          cp deploy/server/.env.example dist/server.env.example
+          cp deploy/collector/compose.yaml dist/collector-compose.yaml
+          cp deploy/collector/.env.example dist/collector.env.example
       - uses: softprops/action-gh-release@v3
         with:
           body_path: release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
-            deploy/server/compose.yaml
-            deploy/server/.env.example
-            deploy/collector/compose.yaml
-            deploy/collector/.env.example
+            dist/*
             integrations/zabbix/*.yaml
