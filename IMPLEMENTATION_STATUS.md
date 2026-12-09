@@ -48,7 +48,7 @@ green is tracked under *Verification* below.
 | Pint / Larastan (level 1) | CI only | passed |
 | Go test / vet / govulncheck / go mod tidy | CI only | passed |
 | Docker builds, compose config, e2e stack + backup/restore | CI only | passed |
-| Multi-arch GHCR release incl. Trivy scan | CI only | images pushed; scan fixed (lowercase image ref), re-run pending |
+| Multi-arch GHCR release incl. Trivy scan | CI only | passed (run 48328331544) |
 | Real OPNsense integration | **not performed** | no device reachable |
 | Real backup/restore on Docker host | **not performed** | scripted + CI smoke test only |
 
@@ -92,7 +92,7 @@ See `docs/adr/`. Summary:
 - Raise Larastan level (relations now carry generic return types).
 - Run the real-device integration checklist in `docs/testing.md` against an OPNsense 26.7 test
   firewall and record the results here.
-- Publish first release tag `v1.0.0` after CI is green.
+- Release `v1.0.0` tagged 2026-12-09.
 
 ## Known errors / CI findings fixed
 

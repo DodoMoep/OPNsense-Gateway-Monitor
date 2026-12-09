@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-09
 
 ### Added
 - Central server (Laravel 13): customers, sites, firewalls, gateways, gateway groups, tenants, roles.
