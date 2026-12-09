@@ -84,7 +84,7 @@ class IncidentFacts
                 continue;
             }
             $next = $changes->get($i + 1);
-            $until = $next?->changed_at ?? ($incident->resolved_at ? null : CarbonImmutable::now('UTC'));
+            $until = $next->changed_at ?? ($incident->resolved_at ? null : CarbonImmutable::now('UTC'));
             $seconds = $until ? (int) $change->changed_at->diffInSeconds($until, true) : null;
             $gw = Gateway::query()->find($change->to_gateway_id);
             $replacement[] = [

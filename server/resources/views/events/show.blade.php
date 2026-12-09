@@ -30,7 +30,7 @@
                 <thead><tr><th>{{ __('Channel') }}</th><th>{{ __('Kind') }}</th><th>{{ __('Status') }}</th><th>{{ __('Sent') }}</th></tr></thead>
                 <tbody>
                 @forelse($deliveries as $d)
-                    <tr><td>{{ $d->channel?->name }}</td><td>{{ $d->kind }}</td><td><x-state :value="$d->status" :label="$d->status.($d->suppression_reason ? ' ('.$d->suppression_reason.')' : '')" /></td><td><x-dt :value="$d->sent_at" /></td></tr>
+                    <tr><td>{{ $d->profile?->name }}</td><td>{{ $d->kind }}</td><td><x-state :value="$d->status" :label="$d->status.($d->suppression_reason ? ' ('.$d->suppression_reason.')' : '')" /></td><td><x-dt :value="$d->sent_at" /></td></tr>
                 @empty
                     <tr><td colspan="4" class="text-body-secondary">{{ __('No notifications') }}</td></tr>
                 @endforelse

@@ -28,7 +28,7 @@ class EventController extends WebController
 
         return view('events.show', [
             'event' => $event,
-            'deliveries' => NotificationDelivery::query()->where('event_id', $event->id)->with('channel')->get(),
+            'deliveries' => NotificationDelivery::query()->where('event_id', $event->id)->with('profile')->get(),
         ]);
     }
 }

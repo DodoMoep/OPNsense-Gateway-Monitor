@@ -240,7 +240,7 @@ class ReportScheduleController extends NotificationAreaController
                 'is_enabled' => $request->boolean('is_enabled'),
             ]);
             if ($changedTiming) {
-                $schedule->next_run_at = ReportPeriod::nextRun($data['interval'], $data['send_time'], $data['timezone'], CarbonImmutable::now('UTC'));
+                $schedule->forceFill(['next_run_at' => ReportPeriod::nextRun($data['interval'], $data['send_time'], $data['timezone'], CarbonImmutable::now('UTC'))]);
             }
             $schedule->save();
             $this->syncAssignments($request, NotificationRecipientAssignment::REPORT, $schedule->id, 0, $customerId, (array) $request->input('recipients', []));

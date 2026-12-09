@@ -111,11 +111,16 @@ class NotificationTest extends TestCase
             $gateway->name.' recovered', 'gw:rec:'.$gateway->id.':'.$at, firewall: $this->fw, gateway: $gateway);
     }
 
+    /**
+     * Processes the delivery if it is still open and returns its resulting status. Messages that
+     * are due immediately were already sent by the synchronous test queue when they were created.
+     */
     private function process(?NotificationDelivery $delivery = null): ?string
     {
         $delivery ??= NotificationDelivery::query()->where('status', NotificationDelivery::QUEUED)->orderBy('id')->firstOrFail();
+        app(DeliveryProcessor::class)->process($delivery->id);
 
-        return app(DeliveryProcessor::class)->process($delivery->id);
+        return $delivery->fresh()?->status;
     }
 
     private function mailRecipient(string $email, ?int $customerId, string $locale = 'de'): NotificationRecipient

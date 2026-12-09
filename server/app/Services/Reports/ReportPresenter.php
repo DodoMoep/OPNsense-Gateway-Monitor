@@ -44,7 +44,7 @@ class ReportPresenter
         $data = [
             'subject_tag' => __('notify.tag_report_'.$interval, [], $f->locale),
             'accent' => '#0d6efd',
-            'scope_label' => $schedule?->site?->code ?: ($schedule?->customer?->name ?? (string) config('app.name')),
+            'scope_label' => $schedule?->site?->code ?: ($schedule->customer->name ?? (string) config('app.name')),
             'report' => [
                 'title' => __('notify.report_title', ['period' => $period], $f->locale),
                 'name' => $schedule->name ?? '',

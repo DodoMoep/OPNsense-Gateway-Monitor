@@ -96,7 +96,7 @@ class ReportBuilder
                 'from' => $o->started_at->toIso8601ZuluString(),
                 'to' => $o->ended_at?->toIso8601ZuluString(),
                 'seconds' => $o->ended_at ? (int) $o->started_at->diffInSeconds($o->ended_at, true) : null,
-                'gateway' => ($gateways->firstWhere('id', $o->gateway_id)?->name ?? '?'),
+                'gateway' => ($gateways->firstWhere('id', $o->gateway_id)->name ?? '?'),
             ])->all();
 
         return [

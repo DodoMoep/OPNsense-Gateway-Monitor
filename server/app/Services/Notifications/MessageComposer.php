@@ -60,7 +60,7 @@ class MessageComposer
         } else {
             $data = $this->data($delivery, $format);
             $key = self::TEMPLATE_KEYS[$delivery->kind] ?? 'notice';
-            $set = $delivery->rule?->template_set ?? $delivery->reportRun?->schedule?->template_set;
+            $set = $delivery->rule->template_set ?? $delivery->reportRun?->schedule?->template_set;
             $template = $this->templates->resolve($delivery->customer_id, $set, $key, $locale);
         }
         $rendered = $this->renderer->render($template, $data);
@@ -203,6 +203,7 @@ class MessageComposer
             $data['subject_tag'] = __('notify.tag_review', [], $f->locale);
             $data['accent'] = '#6f42c1';
         }
+
         return $data;
     }
 
@@ -341,9 +342,9 @@ class MessageComposer
         $resolution = $delivery->resolution ?? [];
 
         return (string) ($resolution['timezone'] ?? null)
-            ?: ($delivery->reportRun?->schedule?->timezone
-                ?? $delivery->site?->timezone
-                ?? $delivery->customer?->timezone
+            ?: ($delivery->reportRun?->schedule->timezone
+                ?? $delivery->site->timezone
+                ?? $delivery->customer->timezone
                 ?? (string) config('app.display_timezone', 'Europe/Berlin'));
     }
 

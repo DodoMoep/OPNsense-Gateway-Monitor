@@ -193,7 +193,7 @@ class DeliveryProcessor
     }
 
     /**
-     * @param  array{subject: string, html: string, text: string, template: string, unknown: list<string>}  $composed
+     * @param  array<string, mixed>  $composed  result of MessageComposer::compose()
      */
     private function accepted(NotificationDelivery $delivery, TransportProfile $profile, NotificationDeliveryAttempt $attempt, TransportResult $result, array $composed): string
     {

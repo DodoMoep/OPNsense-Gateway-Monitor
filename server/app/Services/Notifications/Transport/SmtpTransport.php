@@ -100,12 +100,8 @@ class SmtpTransport implements Transport
 
         // Connect to the checked address (no DNS rebinding); TLS is verified against the host name.
         $transport = new EsmtpTransport(str_contains($ip, ':') ? '['.$ip.']' : $ip, $port, $encryption === 'tls');
-        if (method_exists($transport, 'setAutoTls')) {
-            $transport->setAutoTls($encryption === 'starttls');
-        }
-        if ($encryption === 'starttls' && method_exists($transport, 'setRequireTls')) {
-            $transport->setRequireTls(true);
-        }
+        $transport->setAutoTls($encryption === 'starttls');
+        $transport->setRequireTls($encryption === 'starttls');
         if ($profile->setting('username')) {
             $transport->setUsername((string) $profile->setting('username'));
             $transport->setPassword((string) $profile->setting('password', ''));
