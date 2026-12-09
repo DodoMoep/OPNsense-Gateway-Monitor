@@ -11,7 +11,7 @@ COPY server/vite.config.js ./
 COPY server/resources ./resources
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 ARG APP_VERSION=dev
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="opnsense-gateway-monitor-nginx" \
