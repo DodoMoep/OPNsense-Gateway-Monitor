@@ -4,7 +4,8 @@ This file is maintained continuously during development (brief section 37).
 
 ## Current phase
 
-Phase 1–8 implementation in progress. See the phase table below.
+Phases 1–8 implemented and released (1.0.x). Addendum "notification and reporting system" (phase 9)
+implemented; verification in CI see below.
 
 ## Environment constraints (important)
 
@@ -34,6 +35,7 @@ Phase 1–8 implementation in progress. See the phase table below.
 | 6 | Statistics, aggregation, notifications, maintenance windows, CSV export | implemented |
 | 7 | REST API v1, OpenAPI, Zabbix template, diagnostics, health endpoints | implemented |
 | 8 | Security hardening, multi-arch images, GHCR release pipeline, backup/restore, docs | implemented |
+| 9 | Addendum: sending profiles (SMTP, Microsoft Graph, webhook), recipients/groups, rules, correlation/incidents, escalation, offline review, templates, reports (PDF/CSV), delivery log, tests, docs | implemented (ADR-0009) |
 
 "implemented" means code, tests and documentation exist in the repository. Whether the CI run is
 green is tracked under *Verification* below.
@@ -51,6 +53,10 @@ green is tracked under *Verification* below.
 | Multi-arch GHCR release incl. Trivy scan | CI only | passed (run 48328331544) |
 | Real OPNsense integration | **not performed** | no device reachable |
 | Real backup/restore on Docker host | **not performed** | scripted + CI smoke test only |
+| Notification system (phase 9) unit/feature tests | CI only | see latest CI run |
+| Real SMTP server / Microsoft 365 (Graph) sending | **not performed** | no test accounts provided; covered by mocks (HTTP fake, array mailer) |
+| HTML mail rendering in mail clients (Outlook, Gmail, Apple Mail) | **not performed** | manual check recommended |
+| Update path 1.0.x → 1.1 with existing channels on MariaDB | CI migration run only | conversion logic reviewed, no fixture with legacy channel data |
 
 ## Decisions
 
@@ -67,6 +73,8 @@ See `docs/adr/`. Summary:
   generated key file.
 - ADR-0008 Availability statistics: unknown time is excluded from availability and reported as
   coverage.
+- ADR-0009 Notification and reporting system: transport profiles replace channels, incidents and
+  correlation, rule resolution by specificity, restricted template engine, honest delivery states.
 
 ## Unverified assumptions
 
@@ -93,6 +101,9 @@ See `docs/adr/`. Summary:
 - Run the real-device integration checklist in `docs/testing.md` against an OPNsense 26.7 test
   firewall and record the results here.
 - Release `v1.0.0` tagged 2026-12-09.
+- Real integration test of SMTP and Microsoft Graph sending with provided test accounts
+  (`docs/notifications-graph.md`), including Exchange application RBAC scope check.
+- Optional: automated upgrade test 1.0.x → 1.1 with legacy notification channels in the e2e job.
 
 ## Known errors / CI findings fixed
 

@@ -5,8 +5,8 @@
 | Bestandteil | Warum |
 |---|---|
 | MariaDB (`mariadb_data`) | alle fachlichen Daten |
-| `.env` inkl. **`APP_KEY`** | ohne Key keine Entschlüsselung von API-Zugangsdaten, 2FA, Kanälen |
-| `app_storage` | CA-Dateien, private Ablage |
+| `.env` inkl. **`APP_KEY`** | ohne Key keine Entschlüsselung von API-Zugangsdaten, 2FA, Versandprofilen (SMTP-/Graph-Zugangsdaten) |
+| `app_storage` | CA-Dateien, private Ablage, temporäre Berichtsdateien (PDF/CSV) |
 | `redis_data` | Queue (noch nicht verarbeitete Jobs); bei Verlust werden Polls/Analysen neu angestoßen |
 | Collector: `collector_data` + Datenschlüssel | nicht synchronisierte Daten, Identität |
 
@@ -46,3 +46,11 @@ cd /opt/ogm-collector
 einzelnen Collectors: Container stoppen, Datei als `/data/collector.db` ins Volume kopieren (WAL-Dateien
 `collector.db-wal/-shm` entfernen), Datenschlüssel bereitstellen, starten. Alternativ: neuen Collector mit
 frischem Registrierungstoken anlegen – historische, bereits synchronisierte Daten liegen in der Zentrale.
+
+## Benachrichtigungen
+
+Versandprofile, Empfänger, Gruppen, Regeln, Vorlagen (mit Versionen), Berichtspläne, Störungen und das
+Versandprotokoll liegen in der Datenbank und sind im Datenbank-Backup enthalten. Die Redis-Queue enthält
+nur Aufträge; der Zustand jeder Nachricht steht in der Datenbank. Nach einem Restore nimmt der Scheduler
+offene Nachrichten wieder auf; Nachrichten, die beim Backup gerade gesendet wurden, erscheinen als
+„Zustellung unklar“ und werden nicht automatisch erneut gesendet.

@@ -16,6 +16,12 @@
 * **Minimale Rechte**: OPNsense bietet keine rein lesenden API-Scopes; die vergebenen Privilegien erlauben
   technisch auch Änderungen (der Monitor nutzt sie nicht).
 * **Fehlende Heartbeats** beweisen weder Strom- noch Internetausfall am Standort.
+* **Zustellung**: „Angenommen“ (SMTP-Antwort 250, Graph HTTP 202) ist keine Zustellbestätigung;
+  Lese-/Zustellbestätigungen werden nicht ausgewertet. Exactly-once-Zustellung ist nicht möglich.
+* **Microsoft Graph**: Anhänge nur inline (ca. 3 MB je Nachricht); Absendername wird von Exchange in der
+  Regel durch den Anzeigenamen des Postfachs ersetzt.
+* **Logos in E-Mails** werden per Link geladen und von vielen Mailprogrammen erst nach Freigabe angezeigt.
+* **Ausfall des zentralen Servers** kann nicht vom Server selbst gemeldet werden (extern mit Zabbix überwachen).
 * **Larastan** läuft auf Level 5; höhere Stufen sind offen (siehe `IMPLEMENTATION_STATUS.md`).
 * **2FA-Einrichtung** ohne QR-Code (Schlüssel bzw. `otpauth://`-URI manuell übernehmen), da die CSP keine
   externen Bibliotheken zur QR-Erzeugung lädt.

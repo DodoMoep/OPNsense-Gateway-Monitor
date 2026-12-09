@@ -13,7 +13,9 @@
 | Datenmodell | [data-model.md](data-model.md) |
 | REST API & OpenAPI | [api.md](api.md), [api/openapi.yaml](api/openapi.yaml) |
 | Zabbix | [zabbix.md](zabbix.md) |
-| Benachrichtigungen & Wartungsfenster | [notifications.md](notifications.md) |
+| Benachrichtigungen, Versandprofile, Vorlagen, Versandprotokoll, Wartungsfenster | [notifications.md](notifications.md) |
+| Microsoft 365 / Graph, Entra-App, Exchange Application RBAC | [notifications-graph.md](notifications-graph.md) |
+| Monitoring-Berichte (HTML, PDF, CSV) | [reports.md](reports.md) |
 | Statistik & Aufbewahrung | [statistics.md](statistics.md) |
 | Backup & Restore | [backup-restore.md](backup-restore.md) |
 | Updates, Migration, Rollback, Kompatibilität | [updates.md](updates.md) |

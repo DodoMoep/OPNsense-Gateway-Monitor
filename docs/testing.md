@@ -11,7 +11,10 @@
 | Offline: Collector offline + Nachsync (C/E), Stromausfall-Lücke (J), Firewall down (G) | `OfflineScenarioTest` |
 | Mock-OPNsense: 200 gültig/ungültig, 401/403/404/429/500, Redirect, Verbindungsfehler, Paginierung | `DirectMonitoringTest` |
 | Statistik, Wartung/SLA, Aggregation, Aufbewahrung | `StatisticsAndRetentionTest` |
-| Benachrichtigungen: Mindestdauer, Wartung, historisch, Recovery, Eskalation, Signatur | `NotificationTest` |
+| Benachrichtigungen: Mindestdauer, Korrelation, mehrstufiges Failover mit Update und Entwarnung (Fakten, Dauer, Failback), Wartung, historisch, Offline-Rückblick (vollständig/unvollständig), Eskalation, Wiederholung, globale vs. spezifische Regeln, doppelte Empfänger, Mandantentrennung, Systemereignisse | `NotificationTest` |
+| Versand: Graph (Token, Cache, 401-Erneuerung, falsches Secret, 403, 429/Retry-After, 500/Backoff, Verbindungsfehler vor/nach dem Senden, unklarer Zustand), Ersatzprofil, SMTP-Fehlerklassen, SSRF, Header-Injection, Webhook-Statuscodes, Ratenbegrenzung, Wiederaufnahme nach Neustart | `NotificationTransportTest` |
+| Vorlagen: Engine, Escaping, Sicherheit (kein Code, Sanitizer), alle Standardvorlagen DE/EN ohne unbekannte Platzhalter, Auswahlreihenfolge, Formatierung | `NotificationTemplateTest` |
+| Berichte: Perioden/DST, Erzeugung mit PDF/CSV, Versand, Aufbewahrung, Mandantengrenzen | `ReportTest` |
 | Mandanten, API, Health | `TenancyAndApiTest` |
 | Alle Seiten DE/EN, Formulare, Rollen, Login/2FA/Rate-Limit | `WebInterfaceTest` |
 | Collector: Client/TLS/Redirect/Fehlerklassen, Pager, SQLite (Neustart, Limits, Backup), Secrets, Agent-Integration (C, E, F, G, I), Protokollvertrag | `collector/**/_test.go`, `collector/tests` |
@@ -27,6 +30,11 @@ Synthetische Logzeilen in Tests sind als solche kommentiert.
 * Szenario D (VPN down, Internet vorhanden) ist nur indirekt abgedeckt: Der Collector überträgt über
   `SERVER_URL`; ein alternativer HTTPS-Pfad ergibt sich nur, wenn `SERVER_URL` über das Internet erreichbar ist.
 * Lasttests mit vielen Firewalls.
+* **Kein realer Versand über Microsoft 365/Graph oder einen echten SMTP-Server**: SMTP und Graph werden
+  mit Mocks (HTTP-Fake, Array-Mailer, Symfony-Ausnahmen) getestet; reale Microsoft-365-Zugangsdaten
+  gibt es weder in Fixtures noch in GitHub Actions. Reale Integrationstests nur mit ausdrücklich
+  bereitgestellten Testzugängen ([notifications-graph.md](notifications-graph.md), Profil-Test in der WebGUI).
+* Darstellung der HTML-Mails in verschiedenen Mailprogrammen (Outlook, Gmail, Apple Mail) nicht automatisiert geprüft.
 
 ## Checkliste für den Realtest (OPNsense 26.7)
 

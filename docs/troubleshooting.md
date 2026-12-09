@@ -31,3 +31,10 @@ docker compose exec app php artisan queue:retry all
 docker compose exec app php artisan ogm:aggregate --hours=168
 docker compose exec collector /usr/local/bin/ogm-collector healthcheck
 ```
+
+## Benachrichtigungen
+
+Siehe [notifications.md – Fehlerbehebung](notifications.md#fehlerbehebung) und
+[notifications-graph.md](notifications-graph.md). Erste Anlaufstelle ist das **Versandprotokoll**: Es
+zeigt je Nachricht Status, Grund einer Unterdrückung, Regelauflösung, jeden Versuch mit HTTP-Code,
+Request-ID und Fehlermeldung (ohne Geheimnisse).

@@ -7,6 +7,10 @@ keep recording while the connection to the central server is down.
 * **Server** (`server/`): Laravel 13, MariaDB, Redis, Blade/Bootstrap UI, REST API, scheduler, workers.
 * **Collector** (`collector/`): Go, SQLite buffer, outbound HTTPS push only.
 * **Deployment** (`deploy/`): Docker Compose bundles for server and collector.
+* **Notifications and reports**: per-customer SMTP servers and Microsoft 365 (Graph) tenants, HTTP webhooks,
+  recipients and groups without user accounts, correlated incident messages (initial, update, escalation,
+  all-clear), offline reviews, editable HTML/text templates (de/en), scheduled reports with PDF/CSV, delivery
+  log with attempt history and honest delivery states ([docs/notifications.md](docs/notifications.md)).
 
 ```bash
 cd deploy/server
@@ -18,7 +22,8 @@ docker compose exec app php artisan ogm:install --admin-email=admin@example.com
 ```
 
 Documentation: see [`docs/`](docs/README.md) — installation, OPNsense API user with minimal
-privileges, collector setup, offline operation, data model, API, Zabbix, backup/restore, updates,
+privileges, collector setup, offline operation, notifications, Microsoft Graph, reports, data model, API,
+Zabbix, backup/restore, updates,
 security, troubleshooting and known limitations.
 
 Implementation progress and verification state: [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).

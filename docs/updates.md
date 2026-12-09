@@ -17,6 +17,18 @@ docker compose exec app php artisan down --retry=60
 docker compose exec app php artisan up
 ```
 
+## Update auf 1.1 (Benachrichtigungssystem)
+
+Die Migration `2026_12_10_000100_extend_notification_system` überführt bestehende Einstellungen:
+
+* Das globale Standard-Versandprofil *„Server mail settings (.env)“* nutzt die bisherigen `MAIL_*`-Werte.
+* E-Mail-Kanäle werden zu Empfängern plus je einer Empfängergruppe (Name des Kanals), die den bisherigen
+  Regeln als To zugeordnet ist; Webhook-Kanäle werden zu Webhook-Versandprofilen.
+* Eskalationskanäle werden zur ersten Eskalationsstufe; der Zustand „sent“ heißt jetzt „accepted“.
+* `events.customer_id` wird nullable (Systemereignisse).
+
+Die Migration ist vorwärtsgerichtet; vor dem Update ein Backup erstellen.
+
 ## Rollback
 
 Migrationen sind vorwärtsgerichtet. Rollback = vorheriges Image **und** Datenbank-Backup von vor dem Update:

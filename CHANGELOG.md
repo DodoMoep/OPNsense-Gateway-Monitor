@@ -6,6 +6,41 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Notification and reporting system (ADR-0009):
+  - Sending profiles (global and per customer) for SMTP (STARTTLS, implicit TLS, internal relays,
+    own CA, certificate verification), Microsoft Graph (client secret or certificate, token cache,
+    Retry-After handling) and HTTP webhooks, with default profiles, optional fallback profile and
+    per-profile rate limit.
+  - Recipients without user account, recipient groups, To/CC/BCC, language and time zone per recipient,
+    de-duplication and strict tenant boundaries.
+  - Rules for global, customer, site, firewall, gateway, gateway group and collector scope with
+    correlation window, minimum duration, repetition, up to three escalation steps, all-clear message,
+    time windows and maintenance windows; traceable resolution of global vs. specific rules.
+  - Correlated incidents: initial message, status update, escalation and all-clear with outage times,
+    replacement default routes, current default route and failback.
+  - Offline review after synchronization instead of a flood of late messages (incomplete
+    synchronization is marked).
+  - New events: gateway monitoring disabled, firewall API authentication/permission errors, collector
+    synchronization problems, buffer nearly full/full, low disk space, outdated version, configuration
+    not applied, failed background jobs and scheduled tasks, notification delivery problems.
+  - Restricted template language with built-in German/English templates, editor with sandboxed preview,
+    versions, reset, duplicate, test send; customer and application logos, footer.
+  - Scheduled reports (daily to yearly) with HTML body and optional PDF (Dompdf) and CSV attachments.
+  - Delivery log with attempt history, statuses pending/queued/sending/accepted/failed/retry scheduled/
+    delivery unknown/cancelled/suppressed, search, filters, resend and CSV export.
+  - Permissions notifications.view/test/resend, notification-logs.view, mail-profiles.*, recipients.*,
+    notification-templates.*, reports.*.
+- Documentation: notifications, Microsoft Graph with Entra app registration and Exchange Online
+  application RBAC, reports.
+
+### Changed
+- Notification channels were replaced by sending profiles; the update migrates existing channels,
+  rules and deliveries (see docs/updates.md). The former e-mail channels use the new global default
+  profile "Server mail settings (.env)".
+- Worker processes the new "reports" queue after monitoring and notification jobs.
+- Server image includes the PHP gd extension (images in PDF reports).
+
 ## [1.0.1] - 2026-12-09
 
 ### Added
