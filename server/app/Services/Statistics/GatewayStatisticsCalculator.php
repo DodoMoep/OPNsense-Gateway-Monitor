@@ -85,14 +85,14 @@ class GatewayStatisticsCalculator
         $degradedSeconds = Intervals::length($degraded);
 
         $measurements = GatewayMeasurement::query()->where('gateway_id', $gateway->id)
-            ->whereBetween('measured_at', [$from, $to])
+            ->where('measured_at', '>=', $from)->where('measured_at', '<', $to)
             ->selectRaw('COUNT(*) as samples, AVG(rtt_ms) as rtt_avg, MAX(rtt_ms) as rtt_max, AVG(loss_pct) as loss_avg')
             ->first();
 
         $failovers = FailoverEvent::query()->where('from_gateway_id', $gateway->id)->where('type', 'failover')
-            ->whereBetween('started_at', [$from, $to])->count();
+            ->where('started_at', '>=', $from)->where('started_at', '<', $to)->count();
         $failbacks = FailoverEvent::query()->where('to_gateway_id', $gateway->id)->where('type', 'failback')
-            ->whereBetween('started_at', [$from, $to])->count();
+            ->where('started_at', '>=', $from)->where('started_at', '<', $to)->count();
         $replacement = [];
         foreach (FailoverEvent::query()->where('to_gateway_id', $gateway->id)->whereIn('type', ['failover', 'switch'])
             ->where('started_at', '<', $to)->where(fn ($q) => $q->whereNull('ended_at')->orWhere('ended_at', '>', $from))

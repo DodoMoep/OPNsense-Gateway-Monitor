@@ -75,7 +75,7 @@ return new class extends Migration
             $table->dateTime('last_seen_at');
             $table->dateTime('received_at');
             $table->unique(['firewall_id', 'kind', 'hash', 'captured_at'], 'fw_cfg_snap_unique');
-            $table->index(['firewall_id', 'kind', 'last_seen_at']);
+            $table->index(['firewall_id', 'kind', 'last_seen_at'], 'fw_cfg_snap_seen');
         });
 
         Schema::create('firewall_availability_history', function (Blueprint $table) {

@@ -36,7 +36,7 @@ class GatewayStatistic extends Model
         if (! in_array($period, self::PERIODS, true)) {
             throw new InvalidArgumentException("Unknown period {$period}");
         }
-        $model = new static;
+        $model = new self;
         $model->setTable("gateway_statistics_{$period}");
 
         return $model->newQuery();

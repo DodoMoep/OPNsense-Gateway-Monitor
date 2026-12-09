@@ -63,6 +63,9 @@ class Event extends Model
 
     protected $guarded = ['id'];
 
+    /** occurred_at / received_at replace the default timestamps. */
+    public $timestamps = false;
+
     protected function casts(): array
     {
         return [

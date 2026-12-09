@@ -18,7 +18,7 @@ class LogPagerTest extends TestCase
     {
         return function (int $page) use ($pages, &$calls) {
             $calls[] = $page;
-            $payload = $pages[$page] ?? ['rows' => [], 'total_rows' => 0];
+            $payload = array_key_exists($page, $pages) ? $pages[$page] : ['rows' => [], 'total_rows' => 0];
             if ($payload === null) {
                 return new ApiResult(Endpoint::GatewayLog, CarbonImmutable::now(), null, 1, null, 'timeout', 'timed out');
             }
@@ -75,11 +75,11 @@ class LogPagerTest extends TestCase
             $rows[] = $this->row(sprintf('2026-12-09T10:00:%02d', 59 - $i), "line {$i}");
         }
         $calls = [];
-        $window = (new LogPager)->fetch(fn (int $p) => (function () use (&$calls, $p, $rows) {
+        $window = (new LogPager)->fetch(function (int $p) use (&$calls, $rows) {
             $calls[] = $p;
 
             return new ApiResult(Endpoint::GatewayLog, CarbonImmutable::now(), 200, 1, ['rows' => $rows, 'total_rows' => 999999], null, null);
-        })(), 10, 100, null);
+        }, 10, 100, null);
 
         $this->assertSame([1, 2], $calls);
         $this->assertContains('identical_page:2', $window->anomalies);
