@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
 ### Added
 - Dockhand deployment guide (`docs/dockhand.md`).
 - Nginx Proxy Manager on a separate host documented in `docs/reverse-proxy.md`.
