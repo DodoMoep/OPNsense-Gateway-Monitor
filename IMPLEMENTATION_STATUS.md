@@ -53,7 +53,7 @@ green is tracked under *Verification* below.
 | Multi-arch GHCR release incl. Trivy scan | CI only | passed (run 48328331544) |
 | Real OPNsense integration | **not performed** | no device reachable |
 | Real backup/restore on Docker host | **not performed** | scripted + CI smoke test only |
-| Notification system (phase 9) unit/feature tests | CI only | see latest CI run |
+| Notification system (phase 9) unit/feature tests, Pint, Larastan level 5, Docker e2e | CI only | passed (CI run 48434597505) |
 | Real SMTP server / Microsoft 365 (Graph) sending | **not performed** | no test accounts provided; covered by mocks (HTTP fake, array mailer) |
 | HTML mail rendering in mail clients (Outlook, Gmail, Apple Mail) | **not performed** | manual check recommended |
 | Update path 1.0.x → 1.1 with existing channels on MariaDB | CI migration run only | conversion logic reviewed, no fixture with legacy channel data |
