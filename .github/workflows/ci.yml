@@ -60,7 +60,7 @@ jobs:
           git diff --exit-code -- . || (git diff -- . | python3 ../scripts/ci/annotate.py text pint head)
       - name: Static analysis (Larastan)
         if: ${{ !cancelled() && matrix.db == 'sqlite' }}
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=raw > phpstan.txt || (python3 ../scripts/ci/annotate.py text phpstan head < phpstan.txt)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=raw > phpstan.txt || (sed "s#^$PWD/##" phpstan.txt | python3 ../scripts/ci/annotate.py text phpstan head)
       - name: Tests
         if: ${{ !cancelled() }}
         env:

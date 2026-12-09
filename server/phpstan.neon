@@ -4,7 +4,7 @@ includes:
 parameters:
     paths:
         - app
-    # Level 1 for now: higher levels report cast/relation inference issues (see IMPLEMENTATION_STATUS.md).
-    level: 1
+    # Level 5; see IMPLEMENTATION_STATUS.md for the remaining roadmap.
+    level: 5
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
