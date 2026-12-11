@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 - Notification and reporting system (ADR-0009):
   - Sending profiles (global and per customer) for SMTP (STARTTLS, implicit TLS, internal relays,

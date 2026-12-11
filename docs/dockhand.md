@@ -64,7 +64,7 @@ Unter Windows (PowerShell):
    Volume-Namen ab (`ogm_mariadb_data`, `ogm_redis_data`, `ogm_app_storage`), die die Backup-Skripte
    erwarten.
 4. Compose-Inhalt: `deploy/server/compose.yaml` der gewünschten Version in den YAML-Editor kopieren,
-   z. B. `https://raw.githubusercontent.com/DodoMoep/OPNsense-Gateway-Monitor/v1.0.1/deploy/server/compose.yaml`.
+   z. B. `https://raw.githubusercontent.com/DodoMoep/OPNsense-Gateway-Monitor/v1.1.0/deploy/server/compose.yaml`.
    Wird ein Release vor 1.0.1 verwendet, siehe den Hinweis unter
    [Fehlerbilder](#fehlerbilder).
 5. Variablen im Variablen-Bereich rechts neben dem Editor eintragen. Mit dem Schlüssel-Symbol werden
@@ -72,7 +72,7 @@ Unter Windows (PowerShell):
 
    | Variable | Wert (Beispiel) | Secret |
    |---|---|---|
-   | `OGM_VERSION` | `1.0.1` (feste Version, kein `latest`) | nein |
+   | `OGM_VERSION` | `1.1.0` (feste Version, kein `latest`) | nein |
    | `TZ` | `Europe/Berlin` | nein |
    | `APP_URL` | `https://monitor.example.com` | nein |
    | `APP_ENV` | `production` | nein |
@@ -200,14 +200,14 @@ Hinweise:
 1. *Stacks → Create stack*, Umgebung: Collector-Host des Standorts.
 2. Stack-Name: z. B. `ogm-collector-hamburg`.
 3. Compose-Inhalt: `deploy/collector/compose.yaml` der gewünschten Version, z. B.
-   `https://raw.githubusercontent.com/DodoMoep/OPNsense-Gateway-Monitor/v1.0.1/deploy/collector/compose.yaml`.
+   `https://raw.githubusercontent.com/DodoMoep/OPNsense-Gateway-Monitor/v1.1.0/deploy/collector/compose.yaml`.
    Alternativ das in der Zentrale angezeigte Compose-File verwenden. Dort steht das Token bereits fest
    im YAML, und `image:` muss auf eine feste Version gesetzt werden.
 4. Variablen:
 
    | Variable | Wert | Secret |
    |---|---|---|
-   | `OGM_VERSION` | gleiche Version wie die Zentrale, z. B. `1.0.1` | nein |
+   | `OGM_VERSION` | gleiche Version wie die Zentrale, z. B. `1.1.0` | nein |
    | `TZ` | Zeitzone des Standorts | nein |
    | `SERVER_URL` | `https://monitor.example.com` (= `APP_URL` der Zentrale) | nein |
    | `COLLECTOR_TOKEN` | Registrierungstoken aus 2.1 | **ja** |
